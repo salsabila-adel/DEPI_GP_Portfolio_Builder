@@ -70,7 +70,7 @@ Make sure you have [Node.js](https://nodejs.org/) installed on your computer.
 
 ## 🤝 Team
 
-- Mennatallah Mahmoud
+- Menna Allah Abdelkader
 - Mariam Wagih
 - Malak Sherif
 - Hager Ahmed
