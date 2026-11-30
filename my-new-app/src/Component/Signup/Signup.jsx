@@ -8,14 +8,14 @@ import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/kalam/400.css';
 import '@fontsource/kalam/700.css';
- import { registerUser } from "../services/authService";
-import { AuthContext } from '../../Context/AuthContext';
+import { registerUser } from "../Services/authService";
+import { AuthContext } from '../Context/AuthContext';
 
-// import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 export default function Signup() {
-     // const navigate = useNavigate();
+    const navigate = useNavigate();
      const{user,token,isAuthenticated,setUser,setToken}=useContext(AuthContext);
       const [focusedInput,setFocusedInput]=useState(false);
       const[verrified1,setVerrified1]=useState(false);
@@ -86,9 +86,9 @@ export default function Signup() {
          setUser(user);
          
         toast.success('Account created successfully!', {
-        autoClose: 2000})
-      //onClose: () => navigate('/login'),
-      //});
+        autoClose: 2000,
+        onClose: () => navigate('/ProfilePage'),
+        });
        }catch(error){
          console.log(error.response?.data||error.message);
          

@@ -3,7 +3,7 @@
 // Owner: Hager · Scope: #contact only
 // Four info cards: email, phone, address and working hours.
 // ============================================================
-import './Contact.module.css';
+import './Contact.css';
 
 function MailIcon() {
   return (
