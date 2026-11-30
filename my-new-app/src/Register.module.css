@@ -74,7 +74,13 @@
 }
 .loginLink{
     color: var(--main-color);
-     font-weight: 600;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+.loginLink:hover{
+    color: var(--main-color);
+    text-decoration: underline;
 }
 .formSection h2{
     font-family: var(--font-heading);

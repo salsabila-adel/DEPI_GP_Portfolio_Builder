@@ -10,8 +10,7 @@ import '@fontsource/kalam/400.css';
 import '@fontsource/kalam/700.css';
 import { registerUser } from "../Services/authService";
 import { AuthContext } from '../Context/AuthContext';
-
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 export default function Signup() {
@@ -236,7 +235,7 @@ export default function Signup() {
         </div>
         <button type='submit' className={`btn mt-3 w-100 ${style.submitBtn}`}>Create account</button>
          <div className="d-flex justify-content-center align-items-center mb-2">
-             <p className='m-3'>Already have an account?<span className={style.loginLink}> Login</span></p>
+             <p className='m-3'>Already have an account?<Link to="/login" className={style.loginLink}> Login</Link></p>
          </div>
       </div>
       

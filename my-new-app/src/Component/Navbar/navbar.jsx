@@ -1,4 +1,6 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useContext } from "react";
+import { AuthContext } from "../Context/AuthContext";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import styles from "./navbar.module.css";
 
@@ -14,6 +16,13 @@ const links = [
 // الـ Navbar بيستلم الثيم والدالة اللي بتبدّله من App.jsx (props)
 export default function Navbar({ theme, onToggleTheme }) {
   const isDark = theme === "dark";
+  const { isAuthenticated, logout } = useContext(AuthContext);
+const navigate = useNavigate();
+
+function handleLogout() {
+  logout();
+  navigate("/");
+}
 
   return (
     <header className={styles.navbar}>
@@ -40,13 +49,25 @@ export default function Navbar({ theme, onToggleTheme }) {
       </nav>
 
       <div className={styles.actions}>
-        <Link to="/login" className={styles.loginButton}>
-          Log in
-        </Link>
+        {isAuthenticated ? (
+  <button
+    type="button"
+    className={styles.loginButton}
+    onClick={handleLogout}
+  >
+    Log out
+  </button>
+) : (
+  <>
+    <Link to="/login" className={styles.loginButton}>
+      Log in
+    </Link>
 
-        <Link to="/signup" className={styles.signupButton}>
-          Sign up
-        </Link>
+    <Link to="/signup" className={styles.signupButton}>
+      Sign up
+    </Link>
+  </>
+)}
 
         {/* زرار الشمس / القمر */}
         <button
