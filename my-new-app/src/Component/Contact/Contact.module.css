@@ -1,0 +1,163 @@
+/* ============================================================
+   PortfolioGenie — Contact us section
+   Owner: Hager · Scope: #contact only
+   Four info cards: email, phone, address, working hours.
+   Uses the colour/type tokens already declared in the main app.
+   ============================================================ */
+
+.pg-contact{
+  --pgc-max:880px;
+  --pgc-y:clamp(56px,7vw,84px);
+  --pgc-r:20px;
+
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  padding:var(--pgc-y) clamp(18px,3vw,24px) clamp(64px,8vw,96px);
+  scroll-margin-top:84px;
+  font-family:var(--body);
+  color:var(--text);
+}
+
+/* Soft brand haze behind the heading. */
+.pg-contact::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  top:-30%;
+  left:50%;
+  width:min(880px,120vw);
+  aspect-ratio:1;
+  transform:translateX(-50%);
+  border-radius:50%;
+  background:radial-gradient(circle,var(--glow),transparent 62%);
+  opacity:.32;
+  pointer-events:none;
+}
+
+.pg-contact__inner{
+  max-width:var(--pgc-max);
+  margin:0 auto;
+}
+
+/* ---- Header ------------------------------------------------ */
+.pg-contact__head{
+  max-width:620px;
+  margin:0 auto clamp(34px,4.6vw,48px);
+  text-align:center;
+}
+
+.pg-contact__title{
+  margin:0;
+  font-family:var(--disp);
+  font-weight:700;
+  font-size:clamp(36px,4.8vw,50px);
+  line-height:1.12;
+  color:var(--text);
+}
+
+.pg-contact__lead{
+  margin:14px auto 0;
+  color:var(--muted);
+  font-size:clamp(16px,1.7vw,17px);
+  line-height:1.6;
+}
+
+/* ---- Cards ------------------------------------------------- */
+.pg-contact__cards{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(18px,2.4vw,24px);
+}
+
+.pg-contact__card{
+  display:flex;
+  flex-direction:column;
+  padding:32px 36px 48px;
+  border:1px solid var(--border);
+  border-radius:var(--pgc-r);
+  background:var(--surface);
+  background:
+    radial-gradient(
+      circle at 12% 0,
+      color-mix(in srgb,var(--primary) 14%,transparent),
+      transparent 62%
+    ),
+    var(--surface);
+  box-shadow:0 24px 60px -56px var(--glow);
+}
+
+.pg-contact__icon{
+  width:52px;
+  height:52px;
+  flex:none;
+  display:grid;
+  place-items:center;
+  border-radius:14px;
+  background:rgba(194,24,91,.16);
+  background:color-mix(in srgb,var(--primary) 16%,transparent);
+  color:var(--primary-h);
+}
+
+.pg-contact__icon svg{
+  width:22px;
+  height:22px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.pg-contact__card-title{
+  margin:32px 0 0;
+  font-family:var(--disp);
+  font-weight:700;
+  font-size:clamp(25px,2.9vw,30px);
+  line-height:1.2;
+  color:var(--text);
+}
+
+.pg-contact__card-text{
+  margin:18px 0 0;
+  color:var(--muted);
+  font-size:clamp(16px,1.7vw,17px);
+  line-height:1.6;
+  text-decoration:none;
+}
+.pg-contact__card-text span{display:block}
+
+a.pg-contact__card-text{
+  width:fit-content;
+  transition:color .2s ease;
+}
+a.pg-contact__card-text:hover{
+  color:var(--text);
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+a.pg-contact__card-text:focus-visible{
+  outline:2px solid var(--primary);
+  outline-offset:4px;
+  border-radius:4px;
+}
+
+/* ---- Responsive ------------------------------------------- */
+@media (max-width:720px){
+  .pg-contact__cards{grid-template-columns:1fr}
+  .pg-contact__head{max-width:520px}
+}
+
+@media (max-width:480px){
+  .pg-contact__card{padding:24px 22px 30px}
+  .pg-contact__icon{width:46px;height:46px}
+  .pg-contact__card-title{margin-top:22px}
+  .pg-contact__card-text{margin-top:14px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  a.pg-contact__card-text{transition:none}
+}

@@ -1,0 +1,228 @@
+/* ============================================================
+   PortfolioGenie — Features section
+   Owner: Hager · Scope: #features only
+   Uses the colour/type tokens already declared in the main app.
+   ============================================================ */
+
+.pg-features{
+  --pgf-max:1120px;
+  --pgf-y:clamp(64px,8vw,100px);
+  --pgf-gap:16px;
+  --pgf-r:16px;
+
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  padding:var(--pgf-y) clamp(18px,3vw,24px);
+  scroll-margin-top:84px;
+  font-family:var(--body);
+  color:var(--text);
+}
+
+/* soft brand glow behind the header */
+.pg-features::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  top:-46%;
+  left:50%;
+  width:min(880px,120vw);
+  aspect-ratio:1;
+  transform:translateX(-50%);
+  border-radius:50%;
+  background:radial-gradient(circle,var(--glow),transparent 62%);
+  opacity:.5;
+  pointer-events:none;
+}
+
+.pg-features__inner{
+  position:relative;
+  max-width:var(--pgf-max);
+  margin:0 auto;
+}
+
+/* ---- Header ------------------------------------------------ */
+.pg-features__head{
+  max-width:680px;
+  margin:0 auto;
+  text-align:center;
+}
+
+.pg-features__title{
+  margin:14px 0 12px;
+  font-family:var(--disp);
+  font-weight:700;
+  font-size:clamp(28px,3.8vw,40px);
+  line-height:1.15;
+  color:var(--text);
+}
+
+.pg-features__lead{
+  max-width:56ch;
+  margin:0 auto;
+  color:var(--muted);
+  font-size:clamp(15px,1.4vw,17px);
+  line-height:1.6;
+}
+
+/* ---- Grid -------------------------------------------------- */
+.pg-features__grid{
+  list-style:none;
+  margin:44px 0 0;
+  padding:0;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:var(--pgf-gap);
+}
+
+.pg-feature{
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  gap:11px;
+  padding:24px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--pgf-r);
+  transition:border-color .25s ease,transform .25s ease,box-shadow .25s ease;
+}
+
+/* pointer-follow spotlight */
+.pg-feature::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(240px circle at var(--pgf-x,50%) var(--pgf-y,0%),var(--glow),transparent 66%);
+  opacity:0;
+  transition:opacity .3s ease;
+  pointer-events:none;
+}
+.pg-feature > *{position:relative;z-index:1}
+
+.pg-feature__icon{
+  width:44px;
+  height:44px;
+  border-radius:12px;
+  background:var(--tint);
+  color:var(--primary);
+  display:grid;
+  place-items:center;
+  flex:none;
+  transition:background .25s ease,color .25s ease,box-shadow .25s ease;
+}
+.pg-feature__icon svg{
+  width:22px;
+  height:22px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.pg-feature__title{
+  margin:0;
+  font-family:var(--disp);
+  font-weight:700;
+  font-size:20px;
+  line-height:1.25;
+  color:var(--text);
+}
+
+.pg-feature__text{
+  margin:0;
+  color:var(--muted);
+  font-size:14.5px;
+  line-height:1.65;
+}
+
+.pg-feature__tag{
+  align-self:flex-start;
+  margin-top:auto;
+  padding:5px 9px;
+  border:1px solid var(--border);
+  border-radius:999px;
+  background:var(--input);
+  color:var(--muted);
+  font:600 10.5px/1 var(--body);
+  letter-spacing:.09em;
+  text-transform:uppercase;
+}
+
+@media (hover:hover) and (pointer:fine){
+  .pg-feature:hover{
+    border-color:var(--primary);
+    transform:translateY(-4px);
+    box-shadow:0 20px 46px -28px var(--glow);
+  }
+  .pg-feature:hover::before{opacity:.55}
+  .pg-feature:hover .pg-feature__icon{
+    background:var(--primary);
+    color:var(--on-p);
+    box-shadow:0 0 26px var(--glow);
+  }
+}
+
+/* ---- Footer link ------------------------------------------ */
+.pg-features__foot{
+  margin:36px 0 0;
+  text-align:center;
+  color:var(--muted);
+  font-size:14px;
+}
+
+.pg-features__link{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-left:4px;
+  color:var(--primary);
+  font-weight:600;
+  text-decoration:none;
+  white-space:nowrap;
+}
+.pg-features__link:hover{text-decoration:underline;text-underline-offset:3px}
+.pg-features__link svg{
+  width:16px;
+  height:16px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  transition:transform .2s ease;
+}
+.pg-features__link:hover svg{transform:translateX(3px)}
+
+/* ---- Entrance --------------------------------------------- */
+@media (prefers-reduced-motion:no-preference){
+  .pg-feature{
+    animation:pgf-rise .6s cubic-bezier(.2,.7,.3,1) backwards;
+    animation-delay:calc(var(--i,0) * 70ms);
+  }
+  @keyframes pgf-rise{
+    from{opacity:0;transform:translateY(16px)}
+    to{opacity:1;transform:none}
+  }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .pg-feature,
+  .pg-feature::before,
+  .pg-feature__icon,
+  .pg-features__link svg{transition:none}
+  .pg-feature:hover{transform:none}
+}
+
+/* ---- Responsive ------------------------------------------- */
+@media (max-width:920px){
+  .pg-features__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media (max-width:600px){
+  .pg-features{--pgf-y:clamp(56px,10vw,72px)}
+  .pg-features__grid{grid-template-columns:1fr;margin-top:32px}
+  .pg-feature{padding:20px}
+  .pg-features__foot{font-size:13.5px}
+}

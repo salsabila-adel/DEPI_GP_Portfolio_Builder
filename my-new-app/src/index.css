@@ -1,0 +1,96 @@
+
+ /* **************************************** Merged General Style for Light Mode *********************************************** */
+ 
+ /* =========================================================
+   index.css — الفايل العام (بيتحمّل مرة واحدة في main.jsx)
+   الخطوط + متغيرات الألوان (Light افتراضي / Dark اختياري) + الستايل الأساسي
+   ========================================================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Kalam:wght@400;700&display=swap");
+
+/* ---------- 1) الوضع الفاتح (الافتراضي) ---------- */
+:root {
+  /* الخطوط */
+  --font-display: "Kalam", "Segoe Print", "Comic Sans MS", cursive;
+  --font-heading: var(--font-display); /* alias علشان CreatePortfolio.module.css */
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* الألوان */
+  --bg: #fbf6f8;
+  --surface: #ffffff;
+  --input: #f6edf1;
+  --border: #e8d4dc;
+  --text: #1d1218;
+  --muted: #6d5a63;
+  --primary: #a3124a;
+  --primary-h: #870e3d;
+  --tint: #f9e3ec;
+  --err: #c2284f;
+  --ok: #15803d;
+  --glow: rgba(163, 18, 74, 0.22);
+
+  /* ألوان ثابتة: مش بتتغير بين Light و Dark */
+  --white: #ffffff;
+  --profile-grad-end: #6b0f3a;
+  --dots-overlay: rgba(0, 0, 0, 0.55);
+  --modal-overlay: rgba(0, 0, 0, 0.6);
+
+  /* Bootstrap overrides */
+  --bs-body-bg: var(--bg);
+  --bs-body-color: var(--text);
+  --bs-border-color: var(--border);
+
+  color-scheme: light;
+}
+
+/* ---------- 2) الوضع الداكن (لما data-theme="dark") ---------- */
+:root[data-theme="dark"] {
+  --bg: #050305;
+  --surface: #120a10;
+  --input: #1b1118;
+  --border: #33202b;
+  --text: #f6eef2;
+  --muted: #a8939d;
+  --primary: #c2185b;
+  --primary-h: #d81b6a;
+  --tint: #2a0f1c;
+  --err: #ff6b8a;
+  --ok: #4ade80;
+  --glow: rgba(194, 24, 91, 0.45);
+
+  color-scheme: dark;
+}
+
+/* ---------- 3) الستايل الأساسي ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
