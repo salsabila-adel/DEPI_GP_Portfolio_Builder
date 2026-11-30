@@ -4,7 +4,7 @@
 // - Features      (named export)   -> used inside the Landing Page
 // - FeaturesPage  (default export) -> used by the /features route
 // ============================================================
-import './Features.modules.css';
+import './Features.css';
 
 const FEATURES = [
   {

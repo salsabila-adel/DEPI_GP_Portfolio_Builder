@@ -6,6 +6,13 @@ import ProfilePage from "./Component/Profile_Page/profile_page.jsx";
 import Footer from "./Component/Footer/footer.jsx";
 import Terms from "./Component/Terms/terms.jsx"
 import Privacy from "./Component/Privacy/privacy.jsx"
+import HowItWorks from "./Component/How_It_Works/how_it_works.jsx";
+import Features from "./Component/Feature/Features.jsx";
+import About from "./Component/About/About.jsx";
+import Contact from "./Component/Contact/Contact.jsx";
+import Login from "./Component/Login/Login.jsx";
+import Signup from "./Component/Signup/Signup.jsx";
+
 
 export default function App() {
   // الثيم محفوظ هنا (في أعلى التطبيق) عشان أي صفحة تقدر تتأثر بيه
@@ -32,7 +39,13 @@ export default function App() {
         <Route path="/ProfilePage" element={<ProfilePage />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />
-        </Routes>
+        <Route path="/how-it-works" element={<HowItWorks />} />
+        <Route path="/features" element={<Features />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contacts" element={<Contact />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+      </Routes>
       <Footer />
     </>
   );

@@ -8,13 +8,15 @@ import '@fontsource/inter/500.css'
 import '@fontsource/inter/600.css'
 import '@fontsource/kalam/400.css'
 import '@fontsource/kalam/700.css'
-import { loginUser } from '../services/authService';
+import { loginUser } from '../Services/authService';
  import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { AuthContext } from '../../Context/AuthContext';
+import { AuthContext } from '../Context/AuthContext';
+import { Link, useNavigate } from 'react-router-dom';
 export default function Login() {
      const{user,token,isAuthenticated,setUser,setToken}=useContext(AuthContext);
-      
+     const navigate = useNavigate();
+
      const formSchema=zod.object({
         email:zod.string("Email must be string").nonempty("!This field is required").pipe(zod.email("!Invalid email")),
         password:zod.string().nonempty("!This field is required").min(8,"password should be 8+ characters").max(13,"password mustn't exceed 13 characters"),
@@ -40,7 +42,9 @@ export default function Login() {
               setUser(result.data.user);
               setToken(result.data.token);
             toast.success('Logged in successfully!', {
-             autoClose: 2000})
+            autoClose: 2000,
+             onClose: () => navigate('/ProfilePage'),
+            });
            }catch(error){
              
               if (!error.response) {
@@ -120,7 +124,7 @@ export default function Login() {
        
         <button type='submit' className={`btn mt-4 w-100 p-2 ${style.submitBtn}`}>Log in</button>
          <div className="d-flex justify-content-center align-items-center mb-2">
-             <p className='m-3 pt-3'>New here?<span className={style.loginLink}> Create an account</span></p>
+            <p className='m-3 pt-3'>New here?<Link to="/signup" className={style.loginLink}> Create an account</Link></p>
          </div>
       </div>
       

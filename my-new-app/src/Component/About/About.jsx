@@ -5,7 +5,7 @@
 // TODO(content): timeline years and social URLs are placeholders.
 // ============================================================
 import { useEffect, useRef } from 'react';
-import './About.module.css';
+import './About.css';
 
 const MILESTONES = [
   {

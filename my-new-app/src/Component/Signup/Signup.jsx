@@ -8,14 +8,13 @@ import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/kalam/400.css';
 import '@fontsource/kalam/700.css';
- import { registerUser } from "../services/authService";
-import { AuthContext } from '../../Context/AuthContext';
-
-// import { useNavigate } from 'react-router-dom';
+import { registerUser } from "../Services/authService";
+import { AuthContext } from '../Context/AuthContext';
+import { Link, useNavigate } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 export default function Signup() {
-     // const navigate = useNavigate();
+    const navigate = useNavigate();
      const{user,token,isAuthenticated,setUser,setToken}=useContext(AuthContext);
       const [focusedInput,setFocusedInput]=useState(false);
       const[verrified1,setVerrified1]=useState(false);
@@ -86,9 +85,9 @@ export default function Signup() {
          setUser(user);
          
         toast.success('Account created successfully!', {
-        autoClose: 2000})
-      //onClose: () => navigate('/login'),
-      //});
+        autoClose: 2000,
+        onClose: () => navigate('/ProfilePage'),
+        });
        }catch(error){
          console.log(error.response?.data||error.message);
          
@@ -236,7 +235,7 @@ export default function Signup() {
         </div>
         <button type='submit' className={`btn mt-3 w-100 ${style.submitBtn}`}>Create account</button>
          <div className="d-flex justify-content-center align-items-center mb-2">
-             <p className='m-3'>Already have an account?<span className={style.loginLink}> Login</span></p>
+             <p className='m-3'>Already have an account?<Link to="/login" className={style.loginLink}> Login</Link></p>
          </div>
       </div>
       
