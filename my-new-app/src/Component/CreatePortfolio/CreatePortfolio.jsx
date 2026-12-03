@@ -1,7 +1,7 @@
 import { useState } from "react";
-import "./CreatePortfolio.module.css";
-import { createPortfolio } from "../../services/portfolioService";
-import GitHubIntegration from "../../components/GitHubIntegration/GitHubIntegration";
+import "./CreatePortfolio.css";
+import { createPortfolio } from "../Services/portfolioService";
+import GitHubIntegration from "../GitHubIntegration/GitHubIntegration";
 import { z } from "zod";
 
 function CreatePortfolio() {

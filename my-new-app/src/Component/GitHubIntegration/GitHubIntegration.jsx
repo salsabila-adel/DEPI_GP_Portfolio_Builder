@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { getRepositories, getRepositoryLanguages } from "../../services/githubService";
+import { getRepositories, getRepositoryLanguages } from "../Services/githubService";
 
 
 function GitHubIntegration({username,onAddProjects }) {

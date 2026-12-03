@@ -12,6 +12,7 @@ import About from "./Component/About/About.jsx";
 import Contact from "./Component/Contact/Contact.jsx";
 import Login from "./Component/Login/Login.jsx";
 import Signup from "./Component/Signup/Signup.jsx";
+import CreatePortfolio from "./Component/CreatePortfolio/CreatePortfolio.jsx";
 
 
 export default function App() {
@@ -45,6 +46,7 @@ export default function App() {
         <Route path="/contacts" element={<Contact />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
+        <Route path="/portfolios/new" element={<CreatePortfolio />} />
       </Routes>
       <Footer />
     </>
