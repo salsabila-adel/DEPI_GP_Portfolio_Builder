@@ -1,5 +1,8 @@
 import { useLayoutEffect, useRef } from "react";
 import styles from "./landing_page.module.css";
+import {Link} from "react-router-dom";
+
+
 
 const orbiters = [
   "Build an interactive portfolio in under ten minutes.",
@@ -96,9 +99,7 @@ export default function LandingPage() {
 
       <p className={styles.eyebrow}>✨ A little space for your best work</p>
 
-      <button type="button" className={styles.cta}>
-        Start Building Free
-      </button>
+      <Link to="login" className={styles.cta}>Start Building Free</Link>
 
       <ul className={styles.stats}>
         {stats.map(({ value, label }) => (
