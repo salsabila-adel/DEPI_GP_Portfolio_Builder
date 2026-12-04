@@ -16,13 +16,12 @@ import CreatePortfolio from "./Component/CreatePortfolio/CreatePortfolio.jsx";
 import ProtectedRoute from "./Component/ProtectedRoute/ProtectedRoute.jsx";
 
 export default function App() {
-  // الثيم محفوظ هنا (في أعلى التطبيق) عشان أي صفحة تقدر تتأثر بيه
-  // "dark" هو الافتراضي، ولو المستخدم اختار light قبل كده بنرجّعه
+ 
   const [theme, setTheme] = useState(
     () => localStorage.getItem("theme") || "dark"
   );
 
-  // كل ما الثيم يتغير: نكتبه على <html> (CSS بيقرأه) ونحفظه في المتصفح
+ 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem("theme", theme);

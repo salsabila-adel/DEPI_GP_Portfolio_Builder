@@ -24,6 +24,11 @@
     top:45px;
     padding-left:10px ;
 }
+.eyeBtn{
+  position: absolute;
+   top:45px;
+   left: 280px;
+}
 .mainInput{
    padding-left: 35px !important;
    height: 50px !important;
@@ -46,11 +51,9 @@
 .checkBox:checked {
     background-color: var(--main-color) !important;
     border-color: var(--main-color) !important;
-    box-shadow: 0 0 0 .2rem var(--glow, rgba(165, 18, 75, .25)) !important;
+    box-shadow: 0 0 0 .2rem rgba(165, 18, 75, .25) !important;
 }
-.checkBox:not(:checked){
-  background-color: var(--input-bg) !important;
-}
+
 .checkBox{
   border-color: var(--text-muted) !important;
   border-radius: 6px !important;
@@ -63,15 +66,9 @@
     font-weight: 600;
 }
 .submitBtn:hover{
-    background-color: var(--primary-h, rgb(146, 34, 77)) !important ;
+    background-color: rgb(146, 34, 77) !important ;
 }
-.footer{
-    
-    font-family: var(--font-body);
-    color: var(--text-muted);
-    display: flow-root;
-    padding: 6px;
-}
+
 .loginLink{
     color: var(--main-color);
     font-weight: 600;
