@@ -5,18 +5,21 @@ import "bootstrap-icons/font/bootstrap-icons.css";
 import styles from "./navbar.module.css";
 
 const links = [
-  { label: "Home", to: "/" },
+  { label: "Home", to: "/", show: "out" },
   { label: "Features", to: "/features" },
   { label: "How it works", to: "/how-it-works" },
   { label: "About", to: "/about" },
   { label: "Contact", to: "/contacts" },
-  { label: "ProfilePage", to: "/ProfilePage" },
+  { label: "Create Portfolio", to: "/portfolios/new", show: "in" },
+  { label: "ProfilePage", to: "/ProfilePage", show: "in" },
 ];
 
-// الـ Navbar بيستلم الثيم والدالة اللي بتبدّله من App.jsx (props)
 export default function Navbar({ theme, onToggleTheme }) {
   const isDark = theme === "dark";
   const { isAuthenticated, logout } = useContext(AuthContext);
+  const visibleLinks = links.filter(
+  ({ show }) => !show || (show === "in" ? isAuthenticated : !isAuthenticated)
+);
 const navigate = useNavigate();
 
 function handleLogout() {
@@ -34,7 +37,7 @@ function handleLogout() {
       </Link>
 
       <nav className={styles.nav}>
-        {links.map(({ label, to }) => (
+        {visibleLinks.map(({ label, to }) => (
           <NavLink
             key={to}
             to={to}
@@ -69,7 +72,7 @@ function handleLogout() {
   </>
 )}
 
-        {/* زرار الشمس / القمر */}
+        
         <button
           type="button"
           className={styles.themeButton}
