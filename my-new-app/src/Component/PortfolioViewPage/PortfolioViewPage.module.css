@@ -1,0 +1,238 @@
+/* الافتراضي: Light Mode حسب Design Tokens، مع دعم Dark Mode عند وجود [data-theme="dark"] أو .dark-mode */
+.page {
+  --pv-bg: var(--bg, #FBF6F8);
+  --pv-surface: var(--surface, #FFFFFF);
+  --pv-input: var(--input, #F6EDF1);
+  --pv-border: var(--border, #E8D4DC);
+  --pv-text: var(--text, #1D1218);
+  --pv-muted: var(--muted, #6D5A63);
+  --pv-primary: var(--primary, #A3124A);
+  --pv-primary-h: var(--primary-h, #870E3D);
+  --pv-tint: var(--tint, #F9E3EC);
+  --pv-ok: var(--ok, #15803D);
+  --pv-glow: var(--glow, rgba(163, 18, 74, 0.22));
+
+  background-color: var(--pv-bg);
+  color: var(--pv-text);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  min-height: 75vh;
+}
+
+:root[data-theme="dark"] .page,
+.dark-mode .page,
+[data-theme="dark"] .page {
+  --pv-bg: var(--bg, #050305);
+  --pv-surface: var(--surface, #120A10);
+  --pv-input: var(--input, #1B1118);
+  --pv-border: var(--border, #33202B);
+  --pv-text: var(--text, #F6EEF2);
+  --pv-muted: var(--muted, #A8939D);
+  --pv-primary: var(--primary, #C2185B);
+  --pv-primary-h: var(--primary-h, #D81B6A);
+  --pv-tint: var(--tint, #2A0F1C);
+  --pv-ok: var(--ok, #4ADE80);
+  --pv-glow: var(--glow, rgba(194, 24, 91, 0.45));
+}
+
+
+/* خطوط Kalam للعناوين */
+.title,
+.sectionTitle,
+.heading,
+.projectTitle,
+.itemTitle {
+  font-family: "Kalam", "Segoe Print", "Comic Sans MS", cursive;
+  color: var(--pv-text);
+}
+
+.title {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.sectionTitle {
+  font-size: clamp(1.45rem, 2.5vw, 1.85rem);
+  font-weight: 700;
+}
+
+.projectTitle,
+.itemTitle {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* الكروت والأسطح */
+.card {
+  background-color: var(--pv-surface);
+  border: 1px solid var(--pv-border);
+  border-radius: 16px;
+  padding: 1.5rem;
+}
+
+.alertBox {
+  max-width: 540px;
+}
+
+.spinner {
+  color: var(--pv-primary);
+}
+
+/* صورة البورتفوليو */
+.avatarWrap {
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  padding: 4px;
+  background: linear-gradient(135deg, var(--pv-primary), #6B0F3A);
+  box-shadow: 0 0 28px var(--pv-glow);
+}
+
+.avatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid var(--pv-surface);
+}
+
+/* النصوص */
+.role {
+  color: var(--pv-primary);
+  font-size: 1.05rem;
+}
+
+.headline {
+  color: var(--pv-text);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.about {
+  color: var(--pv-muted);
+  max-width: 720px;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+
+.muted {
+  color: var(--pv-muted);
+}
+
+.subtitle {
+  color: var(--pv-text);
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.date {
+  color: var(--pv-muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* التاجات (Skills & Technologies) */
+.skillTag,
+.techTag {
+  background-color: var(--pv-tint);
+  color: var(--pv-text);
+  border: 1px solid var(--pv-border);
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.techTag {
+  padding: 0.25rem 0.65rem;
+  font-size: 0.78rem;
+}
+
+/* المشاريع */
+.projectCard {
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.projectCard:hover {
+  transform: translateY(-3px);
+  border-color: var(--pv-primary);
+}
+
+.projectImgWrap {
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background-color: var(--pv-input);
+  border: 1px solid var(--pv-border);
+}
+
+.projectImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.projectDesc {
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+/* أزرار وروابط */
+.btnPrimary {
+  background-color: var(--pv-primary);
+  border-color: var(--pv-primary);
+  color: #FFFFFF;
+  font-weight: 500;
+  border-radius: 10px;
+  padding: 0.45rem 0.95rem;
+}
+
+.btnPrimary:hover,
+.btnPrimary:focus {
+  background-color: var(--pv-primary-h);
+  border-color: var(--pv-primary-h);
+  color: #FFFFFF;
+}
+
+.btnOutline {
+  background-color: var(--pv-tint);
+  border: 1px solid var(--pv-border);
+  color: var(--pv-text);
+  font-weight: 500;
+  border-radius: 10px;
+  padding: 0.45rem 0.95rem;
+}
+
+.btnOutline:hover {
+  border-color: var(--pv-primary);
+  color: var(--pv-text);
+}
+
+.btnGhost {
+  background-color: var(--pv-input);
+  border: 1px solid var(--pv-border);
+  color: var(--pv-muted);
+  border-radius: 8px;
+}
+
+.btnGhost:hover {
+  color: var(--pv-text);
+  border-color: var(--pv-primary);
+}
+
+.link {
+  color: var(--pv-primary);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.link:hover {
+  color: var(--pv-primary-h);
+  text-decoration: underline;
+}
+
+.timelineItem {
+  border-left: 3px solid var(--pv-primary);
+}

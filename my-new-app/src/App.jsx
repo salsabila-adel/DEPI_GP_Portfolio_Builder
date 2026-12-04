@@ -14,6 +14,7 @@ import Login from "./Component/Login/Login.jsx";
 import Signup from "./Component/Signup/Signup.jsx";
 import CreatePortfolio from "./Component/CreatePortfolio/CreatePortfolio.jsx";
 import ProtectedRoute from "./Component/ProtectedRoute/ProtectedRoute.jsx";
+import PortfolioViewPage from "./Component/PortfolioViewPage/PortfolioViewPage.jsx"; 
 
 export default function App() {
   // الثيم محفوظ هنا (في أعلى التطبيق) عشان أي صفحة تقدر تتأثر بيه
@@ -61,6 +62,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        <Route path="/portfolio/:id" element={<PortfolioViewPage/>}/>
       </Routes>
       <Footer />
     </>
