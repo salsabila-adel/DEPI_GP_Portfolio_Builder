@@ -31,30 +31,30 @@ const FEATURES = [
       </>
     )
   },
-  {
-    id: 'templates',
-    title: 'Ready templates',
-    text: 'Start with a layout you love. Switch templates any time without losing a single project.',
-    tag: 'Design',
-    icon: (
-      <>
-        <rect x="3" y="3" width="18" height="18" rx="2" />
-        <path d="M3 9h18M9 21V9" />
-      </>
-    )
-  },
-  {
-    id: 'domain',
-    title: 'Your own domain',
-    text: 'Publish on a free PortfolioGenie link or connect the domain you already own. One clean address.',
-    tag: 'Publishing',
-    icon: (
-      <>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
-      </>
-    )
-  },
+  // {
+  //   id: 'templates',
+  //   title: 'Ready templates',
+  //   text: 'Start with a layout you love. Switch templates any time without losing a single project.',
+  //   tag: 'Design',
+  //   icon: (
+  //     <>
+  //       <rect x="3" y="3" width="18" height="18" rx="2" />
+  //       <path d="M3 9h18M9 21V9" />
+  //     </>
+  //   )
+  // },
+  // {
+  //   id: 'domain',
+  //   title: 'Your own domain',
+  //   text: 'Publish on a free PortfolioGenie link or connect the domain you already own. One clean address.',
+  //   tag: 'Publishing',
+  //   icon: (
+  //     <>
+  //       <circle cx="12" cy="12" r="9" />
+  //       <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+  //     </>
+  //   )
+  // },
   {
     id: 'pdf',
     title: 'PDF export',

@@ -12,8 +12,6 @@ const sampleProfile = {
   name: "Nour Hassan",
   jobTitle: "Frontend developer",
   location: "Cairo",
-  bio: "Building fast, accessible interfaces.",
-  githubUrl: "https://github.com/nour-hassan",
   photoUrl: "", // فاضية = بيظهر الدايرة المتدرجة
   publicUrl: "", // لينك البورتفوليو العام (بيتنسخ بزرار Share)
   views: 1248,

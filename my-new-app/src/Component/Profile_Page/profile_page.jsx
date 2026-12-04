@@ -61,13 +61,6 @@ function PortfolioCard({ portfolio, onDelete }) {
 
           {menuOpen && (
             <div className={styles.menu} role="menu">
-              <Link
-                to={`/portfolios/${portfolio.id}/edit`}
-                className={styles.menuItem}
-                role="menuitem"
-              >
-                <i className="bi bi-pencil" aria-hidden="true" /> Edit
-              </Link>
               <a
                 href={getPortfolioPdfUrl(portfolio.id)}
                 download
@@ -106,7 +99,6 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState(null);
   const [portfolios, setPortfolios] = useState([]);
   const [photoPreview, setPhotoPreview] = useState("");
-  const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
 
   // 1) تحميل البيانات مرة واحدة أول ما الصفحة تفتح
@@ -139,30 +131,12 @@ export default function ProfilePage() {
     return () => URL.revokeObjectURL(photoPreview);
   }, [photoPreview]);
 
-  // 3) رجّع نص زرار Share لأصله بعد ثانيتين
-  useEffect(() => {
-    if (!copied) return undefined;
-    const timer = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(timer);
-  }, [copied]);
-
   function handlePhotoChange(event) {
     const file = event.target.files?.[0];
     if (!file || !file.type.startsWith("image/")) return;
     setPhotoPreview(URL.createObjectURL(file));
     // TODO: ارفع الصورة للسيرفر هنا لما الـ API يجهز
   }
-
-  async function handleShare() {
-    const link = profile.publicUrl || window.location.href;
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-    } catch {
-      alert("Could not copy the link. Copy it from the address bar instead.");
-    }
-  }
-
   async function handleDelete(id) {
     try {
       await deletePortfolio(id);
@@ -225,22 +199,9 @@ export default function ProfilePage() {
             </a>
           )}
         </div>
-
-        <div className={styles.editPart}>
-          <Link to="/profile/edit" className={styles.btn}>Edit profile</Link>
-          <Link to="/companies" className={`${styles.btn} ${styles.btnPrimary}`}>
-            Reach companies
-          </Link>
-          <button
-            type="button"
-            onClick={handleShare}
-            className={styles.btn}
-            aria-live="polite"
-          >
-            {copied ? "Link copied!" : "Share"}
-          </button>
-        </div>
-
+          <div className={styles.editPart}>
+            <Link to="/companies" className={`${styles.btn} ${styles.btnPrimary}`}>Reach companies</Link>
+          </div>
         <div className={styles.statistics}>
           <div>
             <span className={styles.statValue}>{portfolios.length}</span>
