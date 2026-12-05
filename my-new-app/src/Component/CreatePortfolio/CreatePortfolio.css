@@ -179,4 +179,13 @@
     }
   }
 
-  
+:root[data-theme="dark"] .create-portfolio .text-muted,
+:root[data-theme="dark"] .create-portfolio .text-secondary,
+:root[data-theme="dark"] .preview-section .text-muted,
+:root[data-theme="dark"] .preview-section .text-secondary {
+  color: var(--muted) !important;
+}
+
+:root[data-theme="dark"] .create-portfolio input[type="date"] {
+  color-scheme: dark;
+}

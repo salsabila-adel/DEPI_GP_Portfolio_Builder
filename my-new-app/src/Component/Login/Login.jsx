@@ -14,7 +14,9 @@ import 'react-toastify/dist/ReactToastify.css';
 import { AuthContext } from '../Context/AuthContext';
 import { Link, useNavigate } from 'react-router-dom';
 export default function Login() {
-     const{user,token,isAuthenticated,setUser,setToken}=useContext(AuthContext);
+     const{setUser,setToken}=useContext(AuthContext);
+     const [PassInteracted,setPassInteracted]=useState(false);
+     const[hidden,setHidden]=useState(true);
      const navigate = useNavigate();
 
      const formSchema=zod.object({
@@ -110,11 +112,22 @@ export default function Login() {
             <i className="fa-solid fa-lock" style={{color:" rgb(122, 111, 116)"}}></i>
         
           </div>  
-          
+           <button className={`btn btn-link p-0 border-0 ${style.eyeBtn}`} onClick={()=>setHidden((prev)=>!prev)}>
+             {PassInteracted && (hidden?<i className="fa-solid fa-eye-slash" style={{color:" rgb(122, 111, 116)"}}></i>:<i className="fa-solid fa-eye" style={{color:" rgb(122, 111, 116)"}}></i>)}
+           </button>
           <input  className={`form-control ${style.mainInput}`}  id="password"  placeholder='8+ characters'
             
-            type='password'
+            type={hidden? "password" : "text"}
             {...register('password')}
+            onChange={(e)=>{
+              if(e.target.value.trim()!=""){
+              setPassInteracted(true);
+              }
+              else{
+                setPassInteracted(false);
+              }
+              register('password').onChange(e);
+            }}
           />
            <small className='text-danger'>{formState.errors.password?.message}</small>
           

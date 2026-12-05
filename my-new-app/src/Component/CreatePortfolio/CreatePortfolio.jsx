@@ -1,5 +1,8 @@
 import { useRef, useState } from "react";
+import { useForm, useFieldArray } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import "./CreatePortfolio.css";
+import style from "../../../src/Register.module.css";
 import { createPortfolio } from "../Services/portfolioService";
 import { generateFieldSuggestion } from "../Services/aiAssistService";
 import GitHubIntegration from "../GitHubIntegration/GitHubIntegration";
@@ -7,65 +10,164 @@ import AIFilledButton from "../AIFilledButton/AIFilledButton";
 import { z } from "zod";
 import PortfolioPreview from "../PortfolioPreview/PortfolioPreview";
 
-function CreatePortfolio() {
-  const [userData, setUserData] = useState({
-    fullName: "",
-    title: "",
-    profileImage: "",
-    about: "",
-    githubUsername: "",
-    skills: "",
-    projects: [],
-    experience: [],
-    education: {
+const API_BASE = "http://localhost:5000/api";
+
+const projectItemSchema = z.object({
+  title: z.string().trim().min(1, "Project title is required").max(120),
+  description: z
+    .string()
+    .trim()
+    .min(1, "Project description is required")
+    .max(2000),
+  technologies: z.array(z.string().trim().min(1).max(40)).optional().default([]),
+  githubUrl: z.string().trim().optional().default(""),
+  liveUrl: z.string().trim().optional().default(""),
+});
+
+const experienceItemSchema = z.object({
+  company: z.string().trim().min(1, "Company name is required").max(120),
+  position: z.string().trim().min(1, "Job position is required").max(120),
+  description: z.string().trim().max(2000).optional().default(""),
+  startDate: z.string().optional().default(""),
+  endDate: z.string().optional().default(""),
+});
+
+const portfolioSchema = z.object({
+  fullName: z.string().trim().min(1, "Full name is required").max(120),
+  title: z.string().trim().min(1, "Job title is required").max(120),
+  headline: z.string().trim().max(160).optional().default(""),
+  about: z.string().trim().max(5000).optional().default(""),
+  githubUsername: z.string().trim().optional().default(""),
+  skills: z.string().optional().default(""),
+  projects: z.array(projectItemSchema).optional().default([]),
+  experience: z.array(experienceItemSchema).optional().default([]),
+  education: z
+    .object({
+      institution: z.string().trim().max(160).optional().default(""),
+      degree: z.string().trim().max(120).optional().default(""),
+      field: z.string().trim().max(120).optional().default(""),
+      startDate: z.string().optional().default(""),
+      endDate: z.string().optional().default(""),
+    })
+    .optional()
+    .default({
       institution: "",
       degree: "",
       field: "",
       startDate: "",
       endDate: "",
-    },
-    socialLinks: {
+    }),
+  socialLinks: z
+    .object({
+      github: z.string().trim().optional().default(""),
+      linkedin: z.string().trim().optional().default(""),
+      website: z.string().trim().optional().default(""),
+    })
+    .optional()
+    .default({
       github: "",
       linkedin: "",
       website: "",
-    },
-  });
+    }),
+});
 
-  const portfolioSchema = z.object({
-    fullName: z.string().trim().min(1, "Full name is required"),
-    title: z.string().trim().min(1, "Job title is required"),
-  });
+const defaultValues = {
+  fullName: "",
+  title: "",
+  headline: "",
+  about: "",
+  githubUsername: "",
+  skills: "",
+  projects: [],
+  experience: [],
+  education: {
+    institution: "",
+    degree: "",
+    field: "",
+    startDate: "",
+    endDate: "",
+  },
+  socialLinks: {
+    github: "",
+    linkedin: "",
+    website: "",
+  },
+};
 
+function CreatePortfolio() {
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
-  const [errors, setErrors] = useState({});
   const [saveMessageType, setSaveMessageType] = useState("");
 
-  // States for AI Assist + Undo
-  const [loadingField, setLoadingField] = useState("");
-  const [aiHistory, setAiHistory] = useState({});
-
-  // States for Profile Image Upload & Hover
+  // Profile image URL + upload/hover states
+  const [profileImage, setProfileImage] = useState("");
   const [uploadingImage, setUploadingImage] = useState(false);
   const [isAvatarHovered, setIsAvatarHovered] = useState(false);
   const fileInputRef = useRef(null);
 
-  // الشرط: الـ AI ميتفعلش غير لما الاسم والـ Job Title يكونوا مكتوبين
-  const canUseAi = Boolean(
-    userData.fullName.trim() && userData.title.trim()
-  );
+  // AI Assist + Undo states
+  const [loadingField, setLoadingField] = useState("");
+  const [aiHistory, setAiHistory] = useState({});
 
-  // Handle normal input fields
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  const {
+    register,
+    control,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useForm({
+    defaultValues,
+    resolver: zodResolver(portfolioSchema),
+    mode: "onChange",
+    criteriaMode: "all",
+  });
 
-    setUserData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+  const {
+    fields: projectFields,
+    append: appendProject,
+    remove: removeProject,
+  } = useFieldArray({
+    control,
+    name: "projects",
+  });
+
+  const {
+    fields: experienceFields,
+    append: appendExperience,
+    remove: removeExperience,
+  } = useFieldArray({
+    control,
+    name: "experience",
+  });
+
+  const fullName = watch("fullName") || "";
+  const title = watch("title") || "";
+  const about = watch("about") || "";
+  const githubUsername = watch("githubUsername") || "";
+  const skills = watch("skills") || "";
+  const projects = watch("projects") || [];
+  const experience = watch("experience") || [];
+  const education = watch("education") || {};
+  const socialLinks = watch("socialLinks") || {};
+
+  const canUseAi = Boolean(fullName.trim() && title.trim());
+
+  const addGitHubProjects = (newProjects) => {
+    newProjects.forEach((project) => {
+      appendProject({
+        title: project.title || "",
+        description: project.description || "",
+        technologies: Array.isArray(project.technologies)
+          ? project.technologies
+          : [],
+        githubUrl: project.githubUrl || "",
+        liveUrl: project.liveUrl || "",
+      });
+    });
   };
 
-  // Handle profile image upload to backend (/api/uploads/image)
+  // Upload profile image to /api/uploads/image and save returned URL
   const handleImageUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -97,7 +199,7 @@ function CreatePortfolio() {
       setUploadingImage(true);
       setSaveMessage("");
 
-      const response = await fetch("http://localhost:5000/api/uploads/image", {
+      const response = await fetch(`${API_BASE}/uploads/image`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -111,10 +213,7 @@ function CreatePortfolio() {
         throw new Error(result.message || "Failed to upload image.");
       }
 
-      setUserData((prev) => ({
-        ...prev,
-        profileImage: result.data.url,
-      }));
+      setProfileImage(result.data.url);
     } catch (error) {
       console.error("Image upload error:", error);
       setSaveMessage(error.message || "Image upload failed.");
@@ -124,57 +223,13 @@ function CreatePortfolio() {
     }
   };
 
-  // Remove profile image
   const handleRemoveImage = () => {
-    setUserData((prev) => ({
-      ...prev,
-      profileImage: "",
-    }));
+    setProfileImage("");
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
   };
 
-  // Handle nested objects (Education and Social Links)
-  const handleNestedChange = (section, e) => {
-    const { name, value } = e.target;
-
-    setUserData((prev) => ({
-      ...prev,
-      [section]: {
-        ...prev[section],
-        [name]: value,
-      },
-    }));
-  };
-
-  // Add an item to any array section
-  const addItem = (section, newItem) => {
-    setUserData((prev) => ({
-      ...prev,
-      [section]: [...prev[section], newItem],
-    }));
-  };
-
-  // Update an item inside an array section
-  const updateItem = (section, index, field, value) => {
-    setUserData((prev) => ({
-      ...prev,
-      [section]: prev[section].map((item, i) =>
-        i === index ? { ...item, [field]: value } : item
-      ),
-    }));
-  };
-
-  // Remove an item from any array section
-  const removeItem = (section, index) => {
-    setUserData((prev) => ({
-      ...prev,
-      [section]: prev[section].filter((_, i) => i !== index),
-    }));
-  };
-
-  // Run AI Assist for a specific field and store old value for Undo
   const runAiAssist = async ({
     fieldKey,
     fieldType,
@@ -203,10 +258,10 @@ function CreatePortfolio() {
         fieldType,
         currentValue,
         contextData: {
-          fullName: userData.fullName,
-          title: userData.title,
-          skills: userData.skills,
-          education: userData.education,
+          fullName,
+          title,
+          skills,
+          education,
           ...extraContext,
         },
       });
@@ -221,7 +276,6 @@ function CreatePortfolio() {
     }
   };
 
-  // Undo last AI suggestion for a specific field
   const undoAiAssist = (fieldKey, onRestore) => {
     if (!(fieldKey in aiHistory)) return;
 
@@ -234,139 +288,88 @@ function CreatePortfolio() {
     });
   };
 
-  // Save Portfolio
-  const handleSave = async () => {
+  const handleSave = async (data) => {
     setSaveMessage("");
     setSaveMessageType("");
-    setErrors({});
-
-    const validation = portfolioSchema.safeParse({
-      fullName: userData.fullName,
-      title: userData.title,
-    });
-
-    if (!validation.success) {
-      const fieldErrors = {};
-
-      validation.error.issues.forEach((issue) => {
-        fieldErrors[issue.path[0]] = issue.message;
-      });
-
-      setErrors(fieldErrors);
-      return;
-    }
 
     const token = localStorage.getItem("token");
-
     if (!token) {
       setSaveMessage("Please login first.");
       setSaveMessageType("error");
       return;
     }
 
-    // Validate projects
-    const hasIncompleteProject = userData.projects.some(
-      (project) =>
-        (project.title.trim() || project.description.trim()) &&
-        (!project.title.trim() || !project.description.trim())
+    const edu = data.education || {};
+    const hasEducationInfo = Boolean(
+      edu.institution?.trim() ||
+        edu.degree?.trim() ||
+        edu.field?.trim() ||
+        edu.startDate ||
+        edu.endDate
     );
 
-    if (hasIncompleteProject) {
-      setSaveMessage("Each project needs both a title and a description.");
-      setSaveMessageType("error");
-      return;
-    }
-
-    // Validate experience
-    const hasIncompleteExperience = userData.experience.some(
-      (item) =>
-        (item.company.trim() || item.position.trim()) &&
-        (!item.company.trim() || !item.position.trim())
-    );
-
-    if (hasIncompleteExperience) {
-      setSaveMessage("Each experience needs both a company and a position.");
-      setSaveMessageType("error");
-      return;
-    }
-
-    // Validate education
-    const hasEducationInfo = Object.values(userData.education).some((value) =>
-      value.trim()
-    );
-
-    if (
-      hasEducationInfo &&
-      (!userData.education.institution.trim() ||
-        !userData.education.degree.trim())
-    ) {
+    if (hasEducationInfo && (!edu.institution?.trim() || !edu.degree?.trim())) {
       setSaveMessage("Please enter both your institution and degree.");
       setSaveMessageType("error");
       return;
     }
 
-    // Prepare data for the API
     const portfolioData = {
-      fullName: userData.fullName.trim(),
-      title: userData.title.trim(),
-      ...(userData.profileImage ? { profileImage: userData.profileImage } : {}),
-      about: userData.about.trim(),
-
-      skills: userData.skills
+      fullName: data.fullName.trim(),
+      title: data.title.trim(),
+      ...(data.headline?.trim() ? { headline: data.headline.trim() } : {}),
+      ...(profileImage ? { profileImage } : {}),
+      about: (data.about || "").trim(),
+      skills: (data.skills || "")
         .split(",")
         .map((skill) => skill.trim())
         .filter(Boolean),
-
-      projects: userData.projects
-        .filter((project) => project.title.trim() && project.description.trim())
+      projects: (data.projects || [])
+        .filter((project) => project.title?.trim() && project.description?.trim())
         .map((project) => ({
           ...project,
           title: project.title.trim(),
           description: project.description.trim(),
+          technologies: Array.isArray(project.technologies)
+            ? project.technologies
+            : [],
         })),
-
-      experience: userData.experience
-        .filter((item) => item.company.trim() && item.position.trim())
+      experience: (data.experience || [])
+        .filter((item) => item.company?.trim() && item.position?.trim())
         .map((item) => ({
           ...item,
           company: item.company.trim(),
           position: item.position.trim(),
+          description: (item.description || "").trim(),
           startDate: item.startDate || null,
           endDate: item.endDate || null,
         })),
-
       education: hasEducationInfo
         ? [
             {
-              ...userData.education,
-              institution: userData.education.institution.trim(),
-              degree: userData.education.degree.trim(),
-              field: userData.education.field.trim(),
-              startDate: userData.education.startDate || null,
-              endDate: userData.education.endDate || null,
+              institution: edu.institution.trim(),
+              degree: edu.degree.trim(),
+              field: (edu.field || "").trim(),
+              startDate: edu.startDate || null,
+              endDate: edu.endDate || null,
             },
           ]
         : [],
-
       socialLinks: {
-        github: userData.socialLinks.github.trim(),
-        linkedin: userData.socialLinks.linkedin.trim(),
-        website: userData.socialLinks.website.trim(),
+        github: (data.socialLinks?.github || "").trim(),
+        linkedin: (data.socialLinks?.linkedin || "").trim(),
+        website: (data.socialLinks?.website || "").trim(),
       },
     };
 
     try {
       setSaving(true);
-
       const portfolio = await createPortfolio(portfolioData, token);
-
       console.log("Portfolio saved:", portfolio);
-
       setSaveMessage("Portfolio saved successfully!");
       setSaveMessageType("success");
     } catch (error) {
       console.error("Save error:", error);
-
       setSaveMessage(error.message || "Failed to save portfolio.");
       setSaveMessageType("error");
     } finally {
@@ -378,7 +381,6 @@ function CreatePortfolio() {
     <div className="create-portfolio">
       <div className="container">
         <div className="row min-vh-100">
-          {/* Portfolio Form */}
           <div className="col-lg-5 form-section">
             <div className="form-header mb-4">
               <h1>Create portfolio</h1>
@@ -388,7 +390,7 @@ function CreatePortfolio() {
               </p>
             </div>
 
-            {/* Profile Picture Header (تفاعل بالـ Hover فقط) */}
+            {/* Profile Picture Header */}
             <div className="d-flex align-items-center gap-3 mb-4">
               <div
                 onClick={() => !uploadingImage && fileInputRef.current?.click()}
@@ -411,42 +413,36 @@ function CreatePortfolio() {
                   cursor: uploadingImage ? "wait" : "pointer",
                 }}
               >
-                {/* الصورة المرفوعة لو موجودة */}
-                {userData.profileImage && (
+                {profileImage && (
                   <img
-                    src={userData.profileImage}
+                    src={profileImage}
                     alt="Profile"
                     className="w-100 h-100 object-fit-cover"
                   />
                 )}
 
-                {/* الكاميرا البيضاء تظهر فقط لو مفيش صورة والماوس مش واقف عليها */}
-                {!userData.profileImage &&
-                  !isAvatarHovered &&
-                  !uploadingImage && (
-                    <svg
-                      width="28"
-                      height="28"
-                      viewBox="0 0 24 24"
-                      fill="#ffffff"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path d="M9 3L7.17 5H4C2.9 5 2 5.9 2 7V19C2 20.1 2.9 21 4 21H20C21.1 21 22 20.1 22 19V7C22 5.9 21.1 5 20 5H16.83L15 3H9ZM12 18C9.24 18 7 15.76 7 13C7 10.24 9.24 8 12 8C14.76 8 17 10.24 17 13C17 15.76 14.76 18 12 18ZM12 10C10.34 10 9 11.34 9 13C9 14.66 10.34 16 12 16C13.66 16 15 14.66 15 13C15 11.34 13.66 10 12 10Z" />
-                    </svg>
-                  )}
+                {!profileImage && !isAvatarHovered && !uploadingImage && (
+                  <svg
+                    width="28"
+                    height="28"
+                    viewBox="0 0 24 24"
+                    fill="#ffffff"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path d="M9 3L7.17 5H4C2.9 5 2 5.9 2 7V19C2 20.1 2.9 21 4 21H20C21.1 21 22 20.1 22 19V7C22 5.9 21.1 5 20 5H16.83L15 3H9ZM12 18C9.24 18 7 15.76 7 13C7 10.24 9.24 8 12 8C14.76 8 17 10.24 17 13C17 15.76 14.76 18 12 18ZM12 10C10.34 10 9 11.34 9 13C9 14.66 10.34 16 12 16C13.66 16 15 14.66 15 13C15 11.34 13.66 10 12 10Z" />
+                  </svg>
+                )}
 
-                {/* نص Change photo يظهر فقط عند الوقوف على الدايرة أو أثناء الرفع */}
                 {(isAvatarHovered || uploadingImage) && (
                   <div
                     className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center text-center px-2"
                     style={{
-                      backgroundColor: userData.profileImage
+                      backgroundColor: profileImage
                         ? "rgba(45, 9, 25, 0.72)"
                         : "#2d0919",
                       color: "#ffffff",
                       fontSize: "12px",
                       fontWeight: 500,
-                      transition: "background-color 0.2s ease",
                     }}
                   >
                     {uploadingImage ? "Uploading..." : "Change photo"}
@@ -462,18 +458,17 @@ function CreatePortfolio() {
                 />
               </div>
 
-              {/* الاسم والتخصص جنب الصورة */}
               <div>
                 <h4
                   className="mb-0"
                   style={{ fontStyle: "italic", fontWeight: 600 }}
                 >
-                  {userData.fullName.trim() || "Your Name"}
+                  {fullName.trim() || "Your Name"}
                 </h4>
                 <small className="text-muted d-block">
-                  {userData.title.trim() || "Your Job Title"}
+                  {title.trim() || "Your Job Title"}
                 </small>
-                {userData.profileImage && (
+                {profileImage && (
                   <button
                     type="button"
                     className="btn btn-sm btn-link text-danger p-0 mt-1"
@@ -493,32 +488,57 @@ function CreatePortfolio() {
                 type="text"
                 spellCheck={true}
                 className={`form-control ${errors.fullName ? "is-invalid" : ""}`}
-                name="fullName"
-                value={userData.fullName}
-                onChange={handleChange}
                 placeholder="Enter your full name"
+                {...register("fullName")}
               />
               {errors.fullName && (
-                <div className="invalid-feedback">{errors.fullName}</div>
+                <div className="invalid-feedback">
+                  {errors.fullName.message}
+                </div>
               )}
             </div>
 
-            
+            {/* Title + Fix Spelling */}
             <div className="mb-3">
+              <div className="d-flex justify-content-between align-items-center mb-1">
                 <label className="form-label mb-0">Title</label>
-                
-              
+                {/* <AIFilledButton
+                  fieldKey="title"
+                  loadingField={loadingField}
+                  disabled={!title.trim()}
+                  canUndo={"title" in aiHistory}
+                  label="✓ Fix Spelling"
+                  onSuggest={() =>
+                    runAiAssist({
+                      fieldKey: "title",
+                      fieldType: "fix_spelling",
+                      currentValue: title,
+                      onApply: (val) =>
+                        setValue("title", val, {
+                          shouldValidate: true,
+                          shouldDirty: true,
+                        }),
+                    })
+                  }
+                  onUndo={() =>
+                    undoAiAssist("title", (oldVal) =>
+                      setValue("title", oldVal, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      })
+                    )
+                  }
+                /> */}
+              </div>
               <input
                 type="text"
                 spellCheck={true}
                 className={`form-control ${errors.title ? "is-invalid" : ""}`}
-                name="title"
-                value={userData.title}
-                onChange={handleChange}
                 placeholder="e.g. Full-Stack Software Engineer"
+                {...register("title")}
               />
               {errors.title && (
-                <div className="invalid-feedback">{errors.title}</div>
+                <div className="invalid-feedback">{errors.title.message}</div>
               )}
             </div>
 
@@ -535,27 +555,34 @@ function CreatePortfolio() {
                     runAiAssist({
                       fieldKey: "about",
                       fieldType: "about",
-                      currentValue: userData.about,
+                      currentValue: about,
                       onApply: (val) =>
-                        setUserData((prev) => ({ ...prev, about: val })),
+                        setValue("about", val, {
+                          shouldValidate: true,
+                          shouldDirty: true,
+                        }),
                     })
                   }
                   onUndo={() =>
                     undoAiAssist("about", (oldVal) =>
-                      setUserData((prev) => ({ ...prev, about: oldVal }))
+                      setValue("about", oldVal, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      })
                     )
                   }
                 />
               </div>
               <textarea
                 spellCheck={true}
-                className="form-control"
-                name="about"
-                value={userData.about}
-                onChange={handleChange}
+                className={`form-control ${errors.about ? "is-invalid" : ""}`}
                 placeholder="Tell us about yourself..."
                 rows="4"
+                {...register("about")}
               />
+              {errors.about && (
+                <div className="invalid-feedback">{errors.about.message}</div>
+              )}
             </div>
 
             {/* GitHub Username */}
@@ -564,10 +591,8 @@ function CreatePortfolio() {
               <input
                 type="text"
                 className="form-control"
-                name="githubUsername"
-                value={userData.githubUsername}
-                onChange={handleChange}
                 placeholder="Enter your GitHub username to import your projects."
+                {...register("githubUsername")}
               />
             </div>
 
@@ -586,14 +611,20 @@ function CreatePortfolio() {
                     runAiAssist({
                       fieldKey: "skills",
                       fieldType: "skills",
-                      currentValue: userData.skills,
+                      currentValue: skills,
                       onApply: (val) =>
-                        setUserData((prev) => ({ ...prev, skills: val })),
+                        setValue("skills", val, {
+                          shouldValidate: true,
+                          shouldDirty: true,
+                        }),
                     })
                   }
                   onUndo={() =>
                     undoAiAssist("skills", (oldVal) =>
-                      setUserData((prev) => ({ ...prev, skills: oldVal }))
+                      setValue("skills", oldVal, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      })
                     )
                   }
                 />
@@ -601,37 +632,33 @@ function CreatePortfolio() {
               <input
                 type="text"
                 spellCheck={true}
-                className="form-control"
-                name="skills"
-                value={userData.skills}
-                onChange={handleChange}
+                className={`form-control ${errors.skills ? "is-invalid" : ""}`}
                 placeholder="React, TypeScript, Python, Git"
+                {...register("skills")}
               />
+              {errors.skills && (
+                <div className="invalid-feedback">{errors.skills.message}</div>
+              )}
             </div>
 
             {/* Projects Section */}
             <div className="form-section-group">
               <div className="d-flex align-items-center gap-2 mb-3">
                 <h3 className="mb-0">Projects</h3>
-                <span className="section-count">{userData.projects.length}</span>
+                <span className="section-count">{projectFields.length}</span>
               </div>
 
               <div className="d-flex gap-2 mb-3">
                 <GitHubIntegration
-                  username={userData.githubUsername}
-                  onAddProjects={(projects) => {
-                    setUserData((prev) => ({
-                      ...prev,
-                      projects: [...prev.projects, ...projects],
-                    }));
-                  }}
+                  username={githubUsername}
+                  onAddProjects={addGitHubProjects}
                 />
 
                 <button
                   type="button"
                   className="btn section-btn"
                   onClick={() =>
-                    addItem("projects", {
+                    appendProject({
                       title: "",
                       description: "",
                       technologies: [],
@@ -644,103 +671,126 @@ function CreatePortfolio() {
                 </button>
               </div>
 
-              {/* Project Cards */}
-              {userData.projects.map((project, index) => (
-                <div className="form-card mt-3" key={index}>
-                  <div className="d-flex gap-2">
+              {projectFields.map((fieldItem, index) => {
+                const currentProject = projects[index] || {};
+                return (
+                  <div className="form-card mt-3" key={fieldItem.id}>
+                    <div className="d-flex gap-2 align-items-start">
+                      <div className="flex-grow-1">
+                        <input
+                          type="text"
+                          spellCheck={true}
+                          className={`form-control ${
+                            errors.projects?.[index]?.title ? "is-invalid" : ""
+                          }`}
+                          placeholder="Project title"
+                          {...register(`projects.${index}.title`)}
+                        />
+                        {errors.projects?.[index]?.title && (
+                          <div className="text-danger small mt-1">
+                            {errors.projects[index].title.message}
+                          </div>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        className="btn remove-btn"
+                        onClick={() => removeProject(index)}
+                      >
+                        ×
+                      </button>
+                    </div>
+
+                    <div className="d-flex justify-content-end mt-2 mb-1">
+                      <AIFilledButton
+                        fieldKey={`project-desc-${index}`}
+                        loadingField={loadingField}
+                        disabled={!canUseAi}
+                        canUndo={`project-desc-${index}` in aiHistory}
+                        onSuggest={() =>
+                          runAiAssist({
+                            fieldKey: `project-desc-${index}`,
+                            fieldType: "project_description",
+                            currentValue: currentProject.description || "",
+                            extraContext: {
+                              projectTitle: currentProject.title || "",
+                              technologies: currentProject.technologies || [],
+                            },
+                            onApply: (val) =>
+                              setValue(`projects.${index}.description`, val, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                              }),
+                          })
+                        }
+                        onUndo={() =>
+                          undoAiAssist(`project-desc-${index}`, (oldVal) =>
+                            setValue(`projects.${index}.description`, oldVal, {
+                              shouldValidate: true,
+                              shouldDirty: true,
+                            })
+                          )
+                        }
+                      />
+                    </div>
+
+                    <textarea
+                      spellCheck={true}
+                      className={`form-control mt-2 ${
+                        errors.projects?.[index]?.description
+                          ? "is-invalid"
+                          : ""
+                      }`}
+                      placeholder="What this project does and the problem it solves."
+                      rows="3"
+                      {...register(`projects.${index}.description`)}
+                    />
+                    {errors.projects?.[index]?.description && (
+                      <div className="text-danger small mt-1">
+                        {errors.projects[index].description.message}
+                      </div>
+                    )}
+
                     <input
                       type="text"
-                      spellCheck={true}
-                      className="form-control"
-                      placeholder="Project title"
-                      value={project.title}
-                      onChange={(e) =>
-                        updateItem("projects", index, "title", e.target.value)
-                      }
-                    />
-
-                    <button
-                      type="button"
-                      className="btn remove-btn"
-                      onClick={() => removeItem("projects", index)}
-                    >
-                      ×
-                    </button>
-                  </div>
-
-                  <div className="d-flex justify-content-end mt-2 mb-1">
-                    <AIFilledButton
-                      fieldKey={`project-desc-${index}`}
-                      loadingField={loadingField}
-                      disabled={!canUseAi}
-                      canUndo={`project-desc-${index}` in aiHistory}
-                      onSuggest={() =>
-                        runAiAssist({
-                          fieldKey: `project-desc-${index}`,
-                          fieldType: "project_description",
-                          currentValue: project.description,
-                          extraContext: {
-                            projectTitle: project.title,
-                            technologies: project.technologies,
-                          },
-                          onApply: (val) =>
-                            updateItem("projects", index, "description", val),
-                        })
-                      }
-                      onUndo={() =>
-                        undoAiAssist(`project-desc-${index}`, (oldVal) =>
-                          updateItem("projects", index, "description", oldVal)
-                        )
-                      }
-                    />
-                  </div>
-
-                  <textarea
-                    spellCheck={true}
-                    className="form-control"
-                    placeholder="What this project does and the problem it solves."
-                    rows="3"
-                    value={project.description}
-                    onChange={(e) =>
-                      updateItem("projects", index, "description", e.target.value)
-                    }
-                  />
-
-                  <input
-                    type="text"
-                    className="form-control mt-2"
-                    placeholder="React, Node.js, MongoDB"
-                    value={project.technologies.join(", ")}
-                    onChange={(e) =>
-                      updateItem(
-                        "projects",
-                        index,
-                        "technologies",
-                        e.target.value
+                      className="form-control mt-2"
+                      placeholder="React, Node.js, MongoDB"
+                      value={(currentProject.technologies || []).join(", ")}
+                      onChange={(e) => {
+                        const technologies = e.target.value
                           .split(",")
                           .map((item) => item.trim())
-                          .filter(Boolean)
-                      )
-                    }
-                  />
-                </div>
-              ))}
+                          .filter(Boolean);
+
+                        setValue(`projects.${index}.technologies`, technologies, {
+                          shouldValidate: true,
+                          shouldDirty: true,
+                        });
+                      }}
+                    />
+                    {errors.projects?.[index]?.technologies && (
+                      <div className="text-danger small mt-1">
+                        {errors.projects[index].technologies.message}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
 
             {/* Experience Section */}
             <div className="form-section-group">
               <div className="d-flex align-items-center gap-2 mb-3">
                 <h3 className="mb-0">Experience</h3>
-                <span className="section-count">
-                  {userData.experience.length}
-                </span>
+                <span className="section-count">{experienceFields.length}</span>
               </div>
 
               <button
                 type="button"
                 className="btn section-btn mb-3"
                 onClick={() =>
-                  addItem("experience", {
+                  appendExperience({
                     company: "",
                     position: "",
                     description: "",
@@ -752,115 +802,117 @@ function CreatePortfolio() {
                 + Add Experience
               </button>
 
-              {userData.experience.map((item, index) => (
-                <div className="form-card mt-3" key={index}>
-                  <div className="d-flex gap-2">
+              {experienceFields.map((fieldItem, index) => {
+                const currentExp = experience[index] || {};
+                return (
+                  <div className="form-card mt-3" key={fieldItem.id}>
+                    <div className="d-flex gap-2 align-items-start">
+                      <div className="flex-grow-1">
+                        <input
+                          type="text"
+                          spellCheck={true}
+                          className={`form-control ${
+                            errors.experience?.[index]?.company
+                              ? "is-invalid"
+                              : ""
+                          }`}
+                          placeholder="Company name"
+                          {...register(`experience.${index}.company`)}
+                        />
+                        {errors.experience?.[index]?.company && (
+                          <div className="text-danger small mt-1">
+                            {errors.experience[index].company.message}
+                          </div>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        className="btn remove-btn"
+                        onClick={() => removeExperience(index)}
+                      >
+                        ×
+                      </button>
+                    </div>
+
                     <input
                       type="text"
                       spellCheck={true}
+                      className={`form-control mt-2 ${
+                        errors.experience?.[index]?.position ? "is-invalid" : ""
+                      }`}
+                      placeholder="Job position"
+                      {...register(`experience.${index}.position`)}
+                    />
+                    {errors.experience?.[index]?.position && (
+                      <div className="text-danger small mt-1">
+                        {errors.experience[index].position.message}
+                      </div>
+                    )}
+
+                    <div className="d-flex justify-content-end mt-2 mb-1">
+                      <AIFilledButton
+                        fieldKey={`exp-desc-${index}`}
+                        loadingField={loadingField}
+                        disabled={!canUseAi}
+                        canUndo={`exp-desc-${index}` in aiHistory}
+                        onSuggest={() =>
+                          runAiAssist({
+                            fieldKey: `exp-desc-${index}`,
+                            fieldType: "experience_description",
+                            currentValue: currentExp.description || "",
+                            extraContext: {
+                              company: currentExp.company || "",
+                              position: currentExp.position || "",
+                            },
+                            onApply: (val) =>
+                              setValue(`experience.${index}.description`, val, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                              }),
+                          })
+                        }
+                        onUndo={() =>
+                          undoAiAssist(`exp-desc-${index}`, (oldVal) =>
+                            setValue(`experience.${index}.description`, oldVal, {
+                              shouldValidate: true,
+                              shouldDirty: true,
+                            })
+                          )
+                        }
+                      />
+                    </div>
+
+                    <textarea
+                      spellCheck={true}
                       className="form-control"
-                      placeholder="Company name"
-                      value={item.company}
-                      onChange={(e) =>
-                        updateItem("experience", index, "company", e.target.value)
-                      }
+                      placeholder="Describe your responsibilities..."
+                      rows="3"
+                      {...register(`experience.${index}.description`)}
                     />
 
-                    <button
-                      type="button"
-                      className="btn remove-btn"
-                      onClick={() => removeItem("experience", index)}
-                    >
-                      ×
-                    </button>
-                  </div>
+                    <div className="row mt-2">
+                      <div className="col-6">
+                        <label className="form-label">Start Date</label>
+                        <input
+                          type="date"
+                          className="form-control"
+                          {...register(`experience.${index}.startDate`)}
+                        />
+                      </div>
 
-                  <input
-                    type="text"
-                    spellCheck={true}
-                    className="form-control mt-2"
-                    placeholder="Job position"
-                    value={item.position}
-                    onChange={(e) =>
-                      updateItem("experience", index, "position", e.target.value)
-                    }
-                  />
-
-                  <div className="d-flex justify-content-end mt-2 mb-1">
-                    <AIFilledButton
-                      fieldKey={`exp-desc-${index}`}
-                      loadingField={loadingField}
-                      disabled={!canUseAi}
-                      canUndo={`exp-desc-${index}` in aiHistory}
-                      onSuggest={() =>
-                        runAiAssist({
-                          fieldKey: `exp-desc-${index}`,
-                          fieldType: "experience_description",
-                          currentValue: item.description,
-                          extraContext: {
-                            company: item.company,
-                            position: item.position,
-                          },
-                          onApply: (val) =>
-                            updateItem("experience", index, "description", val),
-                        })
-                      }
-                      onUndo={() =>
-                        undoAiAssist(`exp-desc-${index}`, (oldVal) =>
-                          updateItem("experience", index, "description", oldVal)
-                        )
-                      }
-                    />
-                  </div>
-
-                  <textarea
-                    spellCheck={true}
-                    className="form-control"
-                    placeholder="Describe your responsibilities..."
-                    rows="3"
-                    value={item.description}
-                    onChange={(e) =>
-                      updateItem("experience", index, "description", e.target.value)
-                    }
-                  />
-
-                  <div className="row mt-2">
-                    <div className="col-6">
-                      <label className="form-label">Start Date</label>
-                      <input
-                        type="date"
-                        className="form-control"
-                        value={item.startDate}
-                        onChange={(e) =>
-                          updateItem(
-                            "experience",
-                            index,
-                            "startDate",
-                            e.target.value
-                          )
-                        }
-                      />
-                    </div>
-
-                    <div className="col-6">
-                      <label className="form-label">End Date</label>
-                      <input
-                        type="date"
-                        className="form-control"
-                        value={item.endDate}
-                        onChange={(e) =>
-                          updateItem(
-                            "experience",
-                            index,
-                            "endDate",
-                            e.target.value
-                          )
-                        }
-                      />
+                      <div className="col-6">
+                        <label className="form-label">End Date</label>
+                        <input
+                          type="date"
+                          className="form-control"
+                          {...register(`experience.${index}.endDate`)}
+                        />
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             {/* Education Section */}
@@ -871,31 +923,39 @@ function CreatePortfolio() {
                 <input
                   type="text"
                   spellCheck={true}
-                  className="form-control"
-                  name="institution"
+                  className={`form-control ${
+                    errors.education?.institution ? "is-invalid" : ""
+                  }`}
                   placeholder="Institution / University"
-                  value={userData.education.institution}
-                  onChange={(e) => handleNestedChange("education", e)}
+                  {...register("education.institution")}
                 />
+                {errors.education?.institution && (
+                  <div className="text-danger small mt-1">
+                    {errors.education.institution.message}
+                  </div>
+                )}
 
                 <input
                   type="text"
                   spellCheck={true}
-                  className="form-control mt-2"
-                  name="degree"
+                  className={`form-control mt-2 ${
+                    errors.education?.degree ? "is-invalid" : ""
+                  }`}
                   placeholder="Degree (e.g. Bachelor's degree)"
-                  value={userData.education.degree}
-                  onChange={(e) => handleNestedChange("education", e)}
+                  {...register("education.degree")}
                 />
+                {errors.education?.degree && (
+                  <div className="text-danger small mt-1">
+                    {errors.education.degree.message}
+                  </div>
+                )}
 
                 <input
                   type="text"
                   spellCheck={true}
                   className="form-control mt-2"
-                  name="field"
                   placeholder="Field of study (e.g. Computer Science)"
-                  value={userData.education.field}
-                  onChange={(e) => handleNestedChange("education", e)}
+                  {...register("education.field")}
                 />
 
                 <div className="row mt-2">
@@ -904,9 +964,7 @@ function CreatePortfolio() {
                     <input
                       type="date"
                       className="form-control"
-                      name="startDate"
-                      value={userData.education.startDate}
-                      onChange={(e) => handleNestedChange("education", e)}
+                      {...register("education.startDate")}
                     />
                   </div>
 
@@ -915,9 +973,7 @@ function CreatePortfolio() {
                     <input
                       type="date"
                       className="form-control"
-                      name="endDate"
-                      value={userData.education.endDate}
-                      onChange={(e) => handleNestedChange("education", e)}
+                      {...register("education.endDate")}
                     />
                   </div>
                 </div>
@@ -930,39 +986,54 @@ function CreatePortfolio() {
 
               <div className="form-card">
                 <input
-                  type="url"
-                  className="form-control"
-                  name="github"
+                  type="text"
+                  className={`form-control ${
+                    errors.socialLinks?.github ? "is-invalid" : ""
+                  }`}
                   placeholder="GitHub profile URL"
-                  value={userData.socialLinks.github}
-                  onChange={(e) => handleNestedChange("socialLinks", e)}
+                  {...register("socialLinks.github")}
                 />
+                {errors.socialLinks?.github && (
+                  <div className="text-danger small mt-1">
+                    {errors.socialLinks.github.message}
+                  </div>
+                )}
 
                 <input
-                  type="url"
-                  className="form-control mt-2"
-                  name="linkedin"
+                  type="text"
+                  className={`form-control mt-2 ${
+                    errors.socialLinks?.linkedin ? "is-invalid" : ""
+                  }`}
                   placeholder="LinkedIn profile URL"
-                  value={userData.socialLinks.linkedin}
-                  onChange={(e) => handleNestedChange("socialLinks", e)}
+                  {...register("socialLinks.linkedin")}
                 />
+                {errors.socialLinks?.linkedin && (
+                  <div className="text-danger small mt-1">
+                    {errors.socialLinks.linkedin.message}
+                  </div>
+                )}
 
                 <input
-                  type="url"
-                  className="form-control mt-2"
-                  name="website"
+                  type="text"
+                  className={`form-control mt-2 ${
+                    errors.socialLinks?.website ? "is-invalid" : ""
+                  }`}
                   placeholder="Personal website URL"
-                  value={userData.socialLinks.website}
-                  onChange={(e) => handleNestedChange("socialLinks", e)}
+                  {...register("socialLinks.website")}
                 />
+                {errors.socialLinks?.website && (
+                  <div className="text-danger small mt-1">
+                    {errors.socialLinks.website.message}
+                  </div>
+                )}
               </div>
             </div>
 
             {/* Save Button */}
             <button
               type="button"
-              className="btn btn-primary w-100 mt-4"
-              onClick={handleSave}
+              className={`btn mt-3 w-100 ${style.submitBtn || "btn-primary"}`}
+              onClick={handleSubmit(handleSave)}
               disabled={saving || uploadingImage}
             >
               {saving ? "Saving..." : "Save Portfolio"}
@@ -981,12 +1052,23 @@ function CreatePortfolio() {
             )}
           </div>
 
-          
-          <aside className="col-12 col-lg-7 preview-section">
-            <div style={{ position: "sticky", top: "24px" }}>
-              <PortfolioPreview data={userData} />
-            </div>
-          </aside>
+          {/* Portfolio Preview */}
+          <div className="col-lg-7 preview-section">
+            <PortfolioPreview
+              data={{
+                fullName,
+                title,
+                about,
+                profileImage,
+                githubUsername,
+                skills,
+                projects,
+                experience,
+                education,
+                socialLinks,
+              }}
+            />
+          </div>
         </div>
       </div>
     </div>

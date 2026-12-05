@@ -1,4 +1,4 @@
-import React, {  useState, useContext  } from 'react';
+import  {  useState, useContext  } from 'react';
 import style from "../../../src/Register.module.css";
 import { useForm } from 'react-hook-form';
 import * as zod from "zod";
@@ -14,14 +14,17 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 export default function Signup() {
-    const navigate = useNavigate();
-     const{user,token,isAuthenticated,setUser,setToken}=useContext(AuthContext);
+     const navigate = useNavigate();
+      const{setUser,setToken}=useContext(AuthContext);
+      const [PassInteracted,setPassInteracted]=useState(false);
+      const[ConfInteracted,setConfInteracted]=useState(false);
       const [focusedInput,setFocusedInput]=useState(false);
       const[verrified1,setVerrified1]=useState(false);
       const[verrified2,setVerrified2]=useState(false);
       const[verrified3,setVerrified3]=useState(false);
       const[verrified4,setVerrified4]=useState(false);
-       
+      const[hiddenPass,setHiddenPass]=useState(true);
+      const [hiddenConf,setHiddenConf]=useState(true)
       function validatePassword(e){
           if(e.target.value.length>=8&&e.target.value.length<=13){
               setVerrified1(true);
@@ -158,14 +161,23 @@ export default function Signup() {
             <i className="fa-solid fa-lock" style={{color:" rgb(122, 111, 116)"}}></i>
         
           </div>
+           <button className={`btn btn-link p-0 border-0 ${style.eyeBtn}`} onClick={()=>setHiddenPass((prev)=>!prev)}>
+            {PassInteracted && (hiddenPass?<i className="fa-solid fa-eye-slash" style={{color:" rgb(122, 111, 116)"}}></i>:<i className="fa-solid fa-eye" style={{color:" rgb(122, 111, 116)"}}></i>)}
+          </button>
           <input onFocus={()=>setFocusedInput(true)} className={`form-control ${style.mainInput}`}  id="password"  placeholder='8+ characters'
             {...passwordProps}
-            type='password'
-            onChange={(e)=>{passwordProps.onChange(e);
-                validatePassword(e)
+            type={hiddenPass?"password" :"text"}
+            onChange={(e)=>{
+                if(e.target.value.trim() !=""){
+                setPassInteracted(true);
+                } else{
+                  setPassInteracted(false);
+                }
+                passwordProps.onChange(e);
+                validatePassword(e);
             }}
           />
-           <small className='text-danger'>{!focusedInput&&formState.errors.password?.message}</small>
+           <small className='text-danger'>{!PassInteracted&&formState.errors.password?.message}</small>
           {focusedInput&&<div className='d-flex flex-column m-1'>
              <div className="form-check">
                 <input
@@ -220,8 +232,19 @@ export default function Signup() {
             <i className="fa-solid fa-lock" style={{color:" rgb(122, 111, 116)"}}></i>
         
           </div>
-          <input type="password" className={`form-control ${style.mainInput}`} id="confPass"  placeholder='Confirm your password'
+           <button className={`btn btn-link p-0 border-0 ${style.eyeBtn}`} onClick={()=>setHiddenConf((prev)=>!prev)}>
+            { ConfInteracted && ( hiddenConf ?<i className="fa-solid fa-eye-slash" style={{color:" rgb(122, 111, 116)"}}></i>:<i className="fa-solid fa-eye" style={{color:" rgb(122, 111, 116)"}}></i>)}
+           </button>
+          <input type={hiddenConf?"password" : "text"} className={`form-control ${style.mainInput}`} id="confPass"  placeholder='Confirm your password'
            {...register('confPass')}
+            onChange={(e)=>{
+                if(e.target.value.trim() !=""){
+                setConfInteracted(true)
+                } else{
+                  setConfInteracted(false)
+                }
+               register('confPass').onChange(e);
+           }}
           />
           <small className='text-danger'>{formState.errors.confPass?.message}</small>
         </div>

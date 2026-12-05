@@ -2,26 +2,21 @@
  /* **************************************** Merged General Style for Light Mode *********************************************** */
  
  /* =========================================================
-   index.css — الفايل العام (بيتحمّل مرة واحدة في main.jsx)
-   الخطوط + متغيرات الألوان (Light افتراضي / Dark اختياري) + الستايل الأساسي
-   ========================================================= */
+    */
 
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Kalam:wght@400;700&display=swap");
 
-/* ---------- 1) الوضع الفاتح (الافتراضي) ---------- */
 :root {
-  /* الخطوط */
   --font-display: "Kalam", "Segoe Print", "Comic Sans MS", cursive;
   --font-heading: var(--font-display); /* alias علشان CreatePortfolio.module.css */
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  /* الألوان */
   --bg: #fbf6f8;
   --surface: #ffffff;
   --input: #f6edf1;
   --border: #e8d4dc;
   --text: #1d1218;
-  --muted: #6d5a63;
+  --muted: #cbb8c2;
   --primary: #a3124a;
   --primary-h: #870e3d;
   --tint: #f9e3ec;

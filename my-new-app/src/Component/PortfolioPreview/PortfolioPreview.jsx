@@ -171,7 +171,6 @@ export default function PortfolioPreview({ data }) {
         </div>
       )}
 
-      {/* Experience */}
       {experience.length > 0 && (
         <div className="mb-3">
           <h4 className="h6 fw-bold">Experience</h4>
@@ -201,7 +200,6 @@ export default function PortfolioPreview({ data }) {
         </div>
       )}
 
-      {/* Education */}
       {education.length > 0 && (
         <div className="mb-3">
           <h4 className="h6 fw-bold">Education</h4>
@@ -229,7 +227,6 @@ export default function PortfolioPreview({ data }) {
         </div>
       )}
 
-      {/* Social Links */}
       {hasSocial && (
         <div>
           <h4 className="h6 fw-bold">Links</h4>
