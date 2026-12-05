@@ -1,22 +1,26 @@
-.navbar {
+.navbarWrapper {
   position: relative;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 24px;
-  padding: 18px 34px;
+  z-index: 20;
   background: var(--bg);
   border-bottom: 1px solid var(--border);
 }
 
-/* ---------- اللوجو (Inter) ---------- */
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 32px;
+}
+
+/* ---------- اللوجو ---------- */
 .logo {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   color: var(--text);
   text-decoration: none;
+  flex-shrink: 0;
 }
 
 .logoBox {
@@ -26,33 +30,39 @@
   height: 36px;
   border-radius: 9px;
   background: var(--primary);
-  color: var(--white); /* ثابت */
+  color: var(--white);
   font-size: 20px;
-  font-weight: 700; /* Inter 700 مش محمّل، فالمتصفح بيقرّبه لـ 600 */
+  font-weight: 700;
 }
 
 .logoText {
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .logoAccent {
-  margin-left: 8px;
+  margin-left: 6px;
   color: var(--primary);
 }
 
-/* ---------- روابط التنقل ---------- */
+/* ---------- روابط التنقل (ديسك توب وتابلت) ---------- */
 .nav {
   display: flex;
+  align-items: center;
   justify-content: center;
-  gap: 38px;
+  flex-wrap: wrap;
+  gap: 24px;
 }
 
 .navLink {
-  padding: 8px 0;
+  padding: 6px 2px;
   color: var(--muted);
   text-decoration: none;
-  font-size: 20px;
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
 
 .navLink:hover,
@@ -61,15 +71,15 @@
 }
 
 .active {
-  border-bottom: 1px solid var(--text);
+  border-bottom: 2px solid var(--primary);
 }
 
 /* ---------- الأزرار ---------- */
 .actions {
-  justify-self: end;
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 12px;
+  flex-shrink: 0;
 }
 
 .loginButton,
@@ -77,12 +87,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 0 22px;
-  border-radius: 24px;
-  font-size: 16px;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 22px;
+  font-size: 15px;
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 
@@ -98,10 +109,10 @@
 }
 
 .signupButton {
-  color: var(--white); /* ثابت */
+  color: var(--white);
   background: var(--primary);
   border: 1px solid var(--primary);
-  box-shadow: 0 0 18px var(--glow);
+  box-shadow: 0 0 16px var(--glow);
 }
 
 .signupButton:hover {
@@ -109,46 +120,88 @@
   border-color: var(--primary-h);
 }
 
-.themeButton {
+.themeButton,
+.menuButton {
   display: grid;
   place-items: center;
-  width: 50px;
-  height: 50px;
+  width: 42px;
+  height: 42px;
   color: var(--text);
   background: transparent;
   border: 1px solid var(--border);
-  border-radius: 13px;
+  border-radius: 12px;
   cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease;
 }
 
-.themeButton:hover {
+.themeButton:hover,
+.menuButton:hover {
   background: var(--tint);
 }
 
-.themeButton i {
-  font-size: 22px;
+.themeButton i,
+.menuButton i {
+  font-size: 20px;
+}
+
+/* زر التلات شرط يظهر فقط في شاشات الموبايل */
+.menuButton {
+  display: none;
+}
+
+.mobileMenu {
+  display: none;
 }
 
 .loginButton:focus-visible,
 .signupButton:focus-visible,
-.themeButton:focus-visible {
+.themeButton:focus-visible,
+.menuButton:focus-visible {
   outline: 2px solid var(--primary);
-  outline-offset: 4px;
+  outline-offset: 3px;
 }
 
-@media (max-width: 1050px) {
+/* ---------- تابلت وشاشات متوسطة ---------- */
+@media (max-width: 1100px) {
   .navbar {
-    flex-wrap: wrap;
+    padding: 14px 20px;
+    gap: 14px;
   }
 
   .nav {
-    margin-right: 0;
+    gap: 14px;
+  }
+
+  .navLink {
+    font-size: 14px;
+  }
+
+  .loginButton,
+  .signupButton {
+    padding: 0 14px;
+    font-size: 14px;
   }
 }
 
+/* ---------- موبايل (أقل من 768px) ---------- */
 @media (max-width: 768px) {
+  .navbar {
+    padding: 12px 16px;
+    gap: 10px;
+  }
+
+  .logoText {
+    font-size: 19px;
+  }
+
+  /* إخفاء الروابط الأفقية وإظهار زر التلات شرط */
   .nav {
     display: none;
+  }
+
+  .menuButton {
+    display: grid;
   }
 
   .actions {
@@ -157,13 +210,45 @@
 
   .loginButton,
   .signupButton {
-    min-height: 40px;
-    padding: 0 14px;
-    font-size: 14px;
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 13px;
   }
 
-  .themeButton {
-    width: 42px;
-    height: 42px;
+  .themeButton,
+  .menuButton {
+    width: 38px;
+    height: 38px;
+  }
+
+  /* القائمة المنسدلة عند الضغط على التلات شرط */
+  .mobileMenu {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 16px 18px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+
+  .mobileNavLink {
+    padding: 10px 14px;
+    border-radius: 10px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 500;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .mobileNavLink:hover {
+    background: var(--tint);
+    color: var(--text);
+  }
+
+  .mobileActive {
+    background: var(--tint);
+    color: var(--primary);
+    font-weight: 600;
   }
 }

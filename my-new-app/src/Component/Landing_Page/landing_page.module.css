@@ -162,6 +162,7 @@
   .cta {
     font-size: 22px;
     padding: 14px 36px;
+    text-decoration: none;
   }
 
   .stat {

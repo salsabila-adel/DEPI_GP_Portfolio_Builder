@@ -1,11 +1,11 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import html2pdf from "html2pdf.js";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import {
   getProfile,
   deletePortfolio,
-  getPortfolioPdfUrl,
 } from "../../api.js";
 import { AuthContext } from "../Context/AuthContext";
 import styles from "./profile_page.module.css";
@@ -13,9 +13,10 @@ import styles from "./profile_page.module.css";
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
-function PortfolioCard({ portfolio, onDelete, onCopyLink }) {
+function PortfolioCard({ portfolio, token, onDelete, onCopyLink, onShowToast }) {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
   const menuRef = useRef(null);
 
   const portfolioId = portfolio.id || portfolio._id;
@@ -56,6 +57,116 @@ function PortfolioCard({ portfolio, onDelete, onCopyLink }) {
     setMenuOpen(false);
     const shareUrl = `${window.location.origin}/portfolio/${portfolioId}`;
     onCopyLink(shareUrl);
+  }
+
+  async function handleDownloadPdf(event) {
+    event.stopPropagation();
+    setMenuOpen(false);
+    if (!portfolioId || downloadingPdf) return;
+
+    try {
+      setDownloadingPdf(true);
+      onShowToast?.("Preparing PDF...");
+
+      const authToken = token || localStorage.getItem("token");
+      const res = await axios.get(`${API_BASE_URL}/api/portfolios/${portfolioId}`, {
+        headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+      });
+
+      const p = res?.data?.data?.portfolio || res?.data?.portfolio || portfolio;
+
+      const container = document.createElement("div");
+      container.style.padding = "24px";
+      container.style.fontFamily = "Arial, sans-serif";
+      container.style.color = "#1d1218";
+      container.style.backgroundColor = "#ffffff";
+
+      const skillsHtml =
+        Array.isArray(p.skills) && p.skills.length
+          ? `<div style="margin-top:14px;"><strong>Skills:</strong> ${p.skills.join(", ")}</div>`
+          : "";
+
+      const projectsHtml =
+        Array.isArray(p.projects) && p.projects.length
+          ? `<h3 style="margin-top:18px;margin-bottom:8px;">Projects</h3>${p.projects
+              .map(
+                (proj) =>
+                  `<div style="margin-bottom:10px;">
+                    <strong>${proj.title || ""}</strong>
+                    <p style="margin:3px 0;color:#444;">${proj.description || ""}</p>
+                    ${
+                      Array.isArray(proj.technologies) && proj.technologies.length
+                        ? `<small style="color:#6d5a63;">Tech: ${proj.technologies.join(", ")}</small>`
+                        : ""
+                    }
+                  </div>`
+              )
+              .join("")}`
+          : "";
+
+      const experienceHtml =
+        Array.isArray(p.experience) && p.experience.length
+          ? `<h3 style="margin-top:18px;margin-bottom:8px;">Experience</h3>${p.experience
+              .map(
+                (exp) =>
+                  `<div style="margin-bottom:10px;">
+                    <strong>${exp.position || ""}${exp.position && exp.company ? " — " : ""}${exp.company || ""}</strong>
+                    ${exp.description ? `<p style="margin:3px 0;color:#444;">${exp.description}</p>` : ""}
+                  </div>`
+              )
+              .join("")}`
+          : "";
+
+      const eduList = Array.isArray(p.education)
+        ? p.education
+        : p.education
+        ? [p.education]
+        : [];
+      const validEdu = eduList.filter((ed) => ed?.institution || ed?.degree);
+      const educationHtml = validEdu.length
+        ? `<h3 style="margin-top:18px;margin-bottom:8px;">Education</h3>${validEdu
+            .map(
+              (ed) =>
+                `<div style="margin-bottom:8px;">
+                  <strong>${ed.degree || ""}${ed.degree && ed.field ? " in " : ""}${ed.field || ""}</strong>
+                  ${ed.institution ? `<div style="color:#444;">${ed.institution}</div>` : ""}
+                </div>`
+            )
+            .join("")}`
+        : "";
+
+      container.innerHTML = `
+        <h1 style="margin-bottom:4px;">${p.fullName || p.title || "Portfolio"}</h1>
+        ${p.title ? `<h3 style="margin-top:0;color:#6d5a63;font-weight:400;">${p.title}</h3>` : ""}
+        ${p.about ? `<p style="line-height:1.5;">${p.about}</p>` : ""}
+        ${skillsHtml}
+        ${projectsHtml}
+        ${experienceHtml}
+        ${educationHtml}
+      `;
+
+      const fileName = `${(p.title || p.fullName || "Portfolio")
+        .trim()
+        .replace(/\s+/g, "_")}.pdf`;
+
+      await html2pdf()
+        .set({
+          margin: 10,
+          filename: fileName,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+        })
+        .from(container)
+        .save();
+
+      onShowToast?.("PDF downloaded!");
+    } catch (err) {
+      console.error("PDF download error:", err);
+      alert("Could not generate PDF. Please try again.");
+    } finally {
+      setDownloadingPdf(false);
+    }
   }
 
   const projectsCount = Array.isArray(portfolio.projects)
@@ -106,15 +217,16 @@ function PortfolioCard({ portfolio, onDelete, onCopyLink }) {
               >
                 <i className="bi bi-share" aria-hidden="true" /> Share link
               </button>
-              <a
-                href={getPortfolioPdfUrl(portfolioId)}
-                download
+              <button
+                type="button"
                 className={styles.menuItem}
                 role="menuitem"
-                onClick={(e) => e.stopPropagation()}
+                onClick={handleDownloadPdf}
+                disabled={downloadingPdf}
               >
-                <i className="bi bi-download" aria-hidden="true" /> Download as PDF
-              </a>
+                <i className="bi bi-download" aria-hidden="true" />{" "}
+                {downloadingPdf ? "Downloading..." : "Download as PDF"}
+              </button>
               <button
                 type="button"
                 className={`${styles.menuItem} ${styles.danger}`}
@@ -165,7 +277,6 @@ export default function ProfilePage() {
         : {};
 
       try {
-        // جلب بيانات البروفايل الإضافية (لو موجودة) + بورتفوليوهات المستخدم الحقيقية من الباك إند
         const [profileRes, portfoliosRes, meRes] = await Promise.allSettled([
           getProfile(),
           axios.get(`${API_BASE_URL}/api/portfolios/my`, { headers }),
@@ -379,18 +490,6 @@ export default function ProfilePage() {
             <span className={styles.statValue}>{portfolios.length}</span>
             <span className={styles.statLabel}>portfolios</span>
           </div>
-          <div>
-            <span className={styles.statValue}>
-              {(profile?.views ?? 0).toLocaleString("en-US")}
-            </span>
-            <span className={styles.statLabel}>views</span>
-          </div>
-          <div>
-            <span className={styles.statValue}>
-              {(profile?.githubStars ?? 0).toLocaleString("en-US")}
-            </span>
-            <span className={styles.statLabel}>GitHub stars</span>
-          </div>
         </div>
       </section>
 
@@ -420,8 +519,10 @@ export default function ProfilePage() {
               <PortfolioCard
                 key={portfolio.id || portfolio._id}
                 portfolio={portfolio}
+                token={token}
                 onDelete={handleDelete}
                 onCopyLink={handleCopyLink}
+                onShowToast={showToast}
               />
             ))}
           </div>
