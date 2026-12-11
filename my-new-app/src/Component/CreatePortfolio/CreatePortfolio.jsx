@@ -1,4 +1,6 @@
-import { useRef, useState } from "react";
+import { useState, useContext, useRef } from "react";
+import { AuthContext } from "../Context/AuthContext";
+import { parseCv } from "../Services/cvService";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import "./CreatePortfolio.css";
@@ -12,64 +14,111 @@ import PortfolioPreview from "../PortfolioPreview/PortfolioPreview";
 
 const API_BASE = "http://localhost:5000/api";
 
-const projectItemSchema = z.object({
-  title: z.string().trim().min(1, "Project title is required").max(120),
-  description: z
-    .string()
-    .trim()
-    .min(1, "Project description is required")
-    .max(2000),
-  technologies: z.array(z.string().trim().min(1).max(40)).optional().default([]),
-  githubUrl: z.string().trim().optional().default(""),
-  liveUrl: z.string().trim().optional().default(""),
-});
+const optionalUrl = z.union([
+  z.string().trim().url("Please enter a valid URL"),
+  z.literal(""),
+]).optional();
 
-const experienceItemSchema = z.object({
-  company: z.string().trim().min(1, "Company name is required").max(120),
-  position: z.string().trim().min(1, "Job position is required").max(120),
-  description: z.string().trim().max(2000).optional().default(""),
-  startDate: z.string().optional().default(""),
-  endDate: z.string().optional().default(""),
-});
+const projectSchema = z.object({
+  title: z.string().trim().max(120, "Project title must not exceed 120 characters"),
+  description: z.string().trim().max(2000, "Project description must not exceed 2000 characters"),
+  technologies: z.array(
+    z.string().max(60, "Each technology must not exceed 60 characters")
+  ).max(40, "Maximum 40 technologies"),
+  githubUrl: optionalUrl,
+  liveUrl: optionalUrl,
+}).refine(
+  (project) =>
+    (!project.title && !project.description) ||
+    (project.title && project.description),
+  {
+    message: "Project title and description are both required",
+    path: ["title"],
+  }
+);
+
+const experienceSchema = z.object({
+  company: z.string().trim().max(120, "Company must not exceed 120 characters"),
+  position: z.string().trim().max(120, "Position must not exceed 120 characters"),
+  description: z.string().max(2000, "Description must not exceed 2000 characters"),
+  startDate: z.string(),
+  endDate: z.string(),
+}).refine(
+  (item) => !((item.company || "").trim() && !(item.position || "").trim()),
+  {
+    message: "Job position is required",
+    path: ["position"],
+  }
+).refine(
+  (item) => !((item.position || "").trim() && !(item.company || "").trim()),
+  {
+    message: "Company name is required",
+    path: ["company"],
+  }
+);
+
+const educationSchema = z.object({
+  institution: z.string().trim().max(160, "Institution must not exceed 160 characters"),
+  degree: z.string().trim().max(120, "Degree must not exceed 120 characters"),
+  field: z.string().trim().max(120, "Field must not exceed 120 characters"),
+  startDate: z.string(),
+  endDate: z.string(),
+}).refine(
+  (education) => {
+    const hasAnyEducationInfo = Object.values(education).some((value) =>
+      value.trim()
+    );
+    return !hasAnyEducationInfo || education.institution;
+  },
+  {
+    message: "Institution / University is required",
+    path: ["institution"],
+  }
+).refine(
+  (education) => {
+    const hasAnyEducationInfo = Object.values(education).some((value) =>
+      value.trim()
+    );
+    return !hasAnyEducationInfo || education.degree;
+  },
+  {
+    message: "Degree is required",
+    path: ["degree"],
+  }
+);
 
 const portfolioSchema = z.object({
-  fullName: z.string().trim().min(1, "Full name is required").max(120),
-  title: z.string().trim().min(1, "Job title is required").max(120),
-  headline: z.string().trim().max(160).optional().default(""),
-  about: z.string().trim().max(5000).optional().default(""),
-  githubUsername: z.string().trim().optional().default(""),
-  skills: z.string().optional().default(""),
-  projects: z.array(projectItemSchema).optional().default([]),
-  experience: z.array(experienceItemSchema).optional().default([]),
-  education: z
-    .object({
-      institution: z.string().trim().max(160).optional().default(""),
-      degree: z.string().trim().max(120).optional().default(""),
-      field: z.string().trim().max(120).optional().default(""),
-      startDate: z.string().optional().default(""),
-      endDate: z.string().optional().default(""),
-    })
-    .optional()
-    .default({
-      institution: "",
-      degree: "",
-      field: "",
-      startDate: "",
-      endDate: "",
-    }),
-  socialLinks: z
-    .object({
-      github: z.string().trim().optional().default(""),
-      linkedin: z.string().trim().optional().default(""),
-      website: z.string().trim().optional().default(""),
-    })
-    .optional()
-    .default({
-      github: "",
-      linkedin: "",
-      website: "",
-    }),
+  fullName: z.string()
+    .trim()
+    .min(1, "Full name is required")
+    .max(120, "Full name must not exceed 120 characters"),
+  title: z.string()
+    .trim()
+    .min(1, "Job title is required")
+    .max(120, "Job title must not exceed 120 characters"),
+  headline: z.string().max(200, "Headline must not exceed 200 characters"),
+  about: z.string()
+    .max(5000, "About section must not exceed 5000 characters"),
+  skills: z.string().refine((value) => {
+    const skills = value
+      .split(",")
+      .map((skill) => skill.trim())
+      .filter(Boolean);
+
+    return skills.length <= 60 &&
+      skills.every((skill) => skill.length <= 60);
+  }, "Maximum 60 skills, each with up to 60 characters"),
+  githubUsername: z.string(),
+  projects: z.array(projectSchema),
+  experience: z.array(experienceSchema),
+  education: educationSchema,
+  socialLinks: z.object({
+    github: optionalUrl,
+    linkedin: optionalUrl,
+    website: optionalUrl,
+  }),
 });
+
 
 const defaultValues = {
   fullName: "",
@@ -95,6 +144,14 @@ const defaultValues = {
 };
 
 function CreatePortfolio() {
+  useContext(AuthContext);
+  const [parsing, setParsing] = useState(false);
+  const [cvMessage, setCvMessage] = useState("");
+  const [cvMessageType, setCvMessageType] = useState("");
+  const [dragging, setDragging] = useState(false);
+  const [cvInsights, setCvInsights] = useState(null);
+  const cvInputRef = useRef(null);
+
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const [saveMessageType, setSaveMessageType] = useState("");
@@ -115,6 +172,7 @@ function CreatePortfolio() {
     handleSubmit,
     watch,
     setValue,
+    getValues,
     formState: { errors },
   } = useForm({
     defaultValues,
@@ -127,6 +185,7 @@ function CreatePortfolio() {
     fields: projectFields,
     append: appendProject,
     remove: removeProject,
+    replace: replaceProjects,
   } = useFieldArray({
     control,
     name: "projects",
@@ -136,10 +195,92 @@ function CreatePortfolio() {
     fields: experienceFields,
     append: appendExperience,
     remove: removeExperience,
+    replace: replaceExperience,
   } = useFieldArray({
     control,
     name: "experience",
   });
+
+  // Fill the form with data parsed from the uploaded CV
+  const applyParsedCv = (parsed) => {
+    const opts = { shouldValidate: true, shouldDirty: true };
+
+    ["fullName", "title", "about", "githubUsername"].forEach((key) => {
+      if (parsed[key]) setValue(key, parsed[key], opts);
+    });
+
+    // skills is a comma-separated string in this form
+    if (parsed.skills) {
+      const skillsValue = Array.isArray(parsed.skills)
+        ? parsed.skills.join(", ")
+        : parsed.skills;
+      setValue("skills", skillsValue, opts);
+    }
+
+    if (parsed.education) {
+      Object.entries(parsed.education).forEach(([k, v]) => {
+        if (v) setValue(`education.${k}`, v, opts);
+      });
+    }
+
+    if (parsed.socialLinks) {
+      Object.entries(parsed.socialLinks).forEach(([k, v]) => {
+        if (v) setValue(`socialLinks.${k}`, v, opts);
+      });
+    }
+
+    if (Array.isArray(parsed.projects) && parsed.projects.length) {
+      replaceProjects(parsed.projects);
+    }
+    if (Array.isArray(parsed.experience) && parsed.experience.length) {
+      replaceExperience(parsed.experience);
+    }
+  };
+
+  // Parse CV client-side and store structured insights for AI Assist
+  const processCvFile = async (file) => {
+    if (!file) return;
+
+    const name = file.name.toLowerCase();
+    if (
+      !name.endsWith(".pdf") &&
+      !name.endsWith(".docx") &&
+      !name.endsWith(".txt")
+    ) {
+      setCvMessage("Please upload a PDF, DOCX, or TXT file.");
+      setCvMessageType("error");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setCvMessage("File is too large (max 5MB).");
+      setCvMessageType("error");
+      return;
+    }
+
+    setParsing(true);
+    setCvMessage("");
+    try {
+      const parsed = await parseCv(file);
+      applyParsedCv(parsed);
+      setCvInsights(parsed);
+      setCvMessage("CV analyzed. Please review the fields.");
+      setCvMessageType("success");
+    } catch (err) {
+      setCvMessage(err.message);
+      setCvMessageType("error");
+    } finally {
+      setParsing(false);
+      if (cvInputRef.current) cvInputRef.current.value = "";
+    }
+  };
+
+  const handleCvInputChange = (e) => processCvFile(e.target.files?.[0]);
+
+  const handleCvDrop = (e) => {
+    e.preventDefault();
+    setDragging(false);
+    processCvFile(e.dataTransfer.files?.[0]);
+  };
 
   const fullName = watch("fullName") || "";
   const title = watch("title") || "";
@@ -262,6 +403,7 @@ function CreatePortfolio() {
           title,
           skills,
           education,
+          cvData: cvInsights,
           ...extraContext,
         },
       });
@@ -288,7 +430,7 @@ function CreatePortfolio() {
     });
   };
 
-  const handleSave = async (data) => {
+  const handleSave = async () => {
     setSaveMessage("");
     setSaveMessageType("");
 
@@ -299,66 +441,108 @@ function CreatePortfolio() {
       return;
     }
 
-    const edu = data.education || {};
-    const hasEducationInfo = Boolean(
-      edu.institution?.trim() ||
-        edu.degree?.trim() ||
-        edu.field?.trim() ||
-        edu.startDate ||
-        edu.endDate
+    const userData = getValues();
+
+    // Validate projects
+    const hasIncompleteProject = userData.projects.some(
+      (project) =>
+        (project.title.trim() || project.description.trim()) &&
+        (!project.title.trim() || !project.description.trim())
     );
 
-    if (hasEducationInfo && (!edu.institution?.trim() || !edu.degree?.trim())) {
-      setSaveMessage("Please enter both your institution and degree.");
+    if (hasIncompleteProject) {
+      setSaveMessage(
+        "Each project needs both a title and a description."
+      );
       setSaveMessageType("error");
       return;
     }
 
+    // Validate experience
+    const hasIncompleteExperience = userData.experience.some(
+      (item) =>
+        (item.company.trim() || item.position.trim()) &&
+        (!item.company.trim() || !item.position.trim())
+    );
+
+    if (hasIncompleteExperience) {
+      setSaveMessage(
+        "Each experience needs both a company and a position."
+      );
+      setSaveMessageType("error");
+      return;
+    }
+
+    // Validate education
+    const hasEducationInfo = Object.values(userData.education).some(
+      (value) => value.trim()
+    );
+
+    if (
+      hasEducationInfo &&
+      (!userData.education.institution.trim() ||
+        !userData.education.degree.trim())
+    ) {
+      setSaveMessage(
+        "Please enter both your institution and degree."
+      );
+      setSaveMessageType("error");
+      return;
+    }
+
+    // Prepare data for the API
     const portfolioData = {
-      fullName: data.fullName.trim(),
-      title: data.title.trim(),
-      ...(data.headline?.trim() ? { headline: data.headline.trim() } : {}),
+      fullName: userData.fullName.trim(),
+      title: userData.title.trim(),
+      ...(userData.headline?.trim() ? { headline: userData.headline.trim() } : {}),
       ...(profileImage ? { profileImage } : {}),
-      about: (data.about || "").trim(),
-      skills: (data.skills || "")
+      about: userData.about.trim(),
+
+      skills: userData.skills
         .split(",")
         .map((skill) => skill.trim())
         .filter(Boolean),
-      projects: (data.projects || [])
-        .filter((project) => project.title?.trim() && project.description?.trim())
+
+      projects: userData.projects
+        .filter(
+          (project) =>
+            project.title.trim() && project.description.trim()
+        )
         .map((project) => ({
           ...project,
           title: project.title.trim(),
           description: project.description.trim(),
-          technologies: Array.isArray(project.technologies)
-            ? project.technologies
-            : [],
         })),
-      experience: (data.experience || [])
-        .filter((item) => item.company?.trim() && item.position?.trim())
+
+      experience: userData.experience
+        .filter(
+          (item) => item.company.trim() && item.position.trim()
+        )
         .map((item) => ({
           ...item,
           company: item.company.trim(),
           position: item.position.trim(),
-          description: (item.description || "").trim(),
           startDate: item.startDate || null,
           endDate: item.endDate || null,
         })),
+
       education: hasEducationInfo
         ? [
             {
-              institution: edu.institution.trim(),
-              degree: edu.degree.trim(),
-              field: (edu.field || "").trim(),
-              startDate: edu.startDate || null,
-              endDate: edu.endDate || null,
+              ...userData.education,
+              institution: userData.education.institution.trim(),
+              degree: userData.education.degree.trim(),
+              field: userData.education.field.trim(),
+              startDate: userData.education.startDate || null,
+              endDate: userData.education.endDate || null,
             },
           ]
         : [],
+
       socialLinks: {
-        github: (data.socialLinks?.github || "").trim(),
-        linkedin: (data.socialLinks?.linkedin || "").trim(),
-        website: (data.socialLinks?.website || "").trim(),
+        github: userData.socialLinks.github.trim(),
+        linkedin: userData.socialLinks.linkedin.trim(),
+        website: userData.socialLinks.website.trim(),
       },
     };
 
@@ -481,6 +665,61 @@ function CreatePortfolio() {
               </div>
             </div>
 
+            {/* Upload CV */}
+            <div className="cv-card mb-4">
+              <div className="cv-card-header">
+                <div className="cv-card-title">
+                  <i className="bi bi-file-earmark-text"></i>
+                  <span>Upload CV (Optional)</span>
+                </div>
+                <span className="cv-badge">✨ AI Autofill Enabled</span>
+              </div>
+
+              <p className="cv-card-desc">
+                Upload your CV (PDF, DOCX, TXT) to help AI suggest and autofill
+                fields based on your experience.
+              </p>
+
+              <div
+                className={`cv-dropzone ${dragging ? "dragging" : ""}`}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragging(true);
+                }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={handleCvDrop}
+              >
+                <i className="bi bi-file-earmark-text cv-dropzone-icon"></i>
+                <p className="cv-dropzone-text">
+                  Drag &amp; drop your CV here, or click to upload
+                </p>
+                <button
+                  type="button"
+                  className="cv-choose-btn"
+                  onClick={() => cvInputRef.current?.click()}
+                  disabled={parsing}
+                >
+                  {parsing ? "Analyzing..." : "Choose File (PDF, DOCX, TXT)"}
+                </button>
+                <input
+                  ref={cvInputRef}
+                  type="file"
+                  accept=".pdf,.docx,.txt"
+                  hidden
+                  onChange={handleCvInputChange}
+                />
+              </div>
+
+              {cvMessage && (
+                <p className={`cv-message ${cvMessageType}`}>{cvMessage}</p>
+              )}
+
+              <p className="cv-card-note">
+                Your CV will be analyzed to assist you across fields with ✨ AI
+                Assist.
+              </p>
+            </div>
+
             {/* Full Name */}
             <div className="mb-3">
               <label className="form-label">Full name</label>
@@ -498,37 +737,10 @@ function CreatePortfolio() {
               )}
             </div>
 
-            {/* Title + Fix Spelling */}
+            {/* Title */}
             <div className="mb-3">
               <div className="d-flex justify-content-between align-items-center mb-1">
                 <label className="form-label mb-0">Title</label>
-                {/* <AIFilledButton
-                  fieldKey="title"
-                  loadingField={loadingField}
-                  disabled={!title.trim()}
-                  canUndo={"title" in aiHistory}
-                  label="✓ Fix Spelling"
-                  onSuggest={() =>
-                    runAiAssist({
-                      fieldKey: "title",
-                      fieldType: "fix_spelling",
-                      currentValue: title,
-                      onApply: (val) =>
-                        setValue("title", val, {
-                          shouldValidate: true,
-                          shouldDirty: true,
-                        }),
-                    })
-                  }
-                  onUndo={() =>
-                    undoAiAssist("title", (oldVal) =>
-                      setValue("title", oldVal, {
-                        shouldValidate: true,
-                        shouldDirty: true,
-                      })
-                    )
-                  }
-                /> */}
               </div>
               <input
                 type="text"
@@ -542,7 +754,7 @@ function CreatePortfolio() {
               )}
             </div>
 
-          
+            {/* About */}
             <div className="mb-3">
               <div className="d-flex justify-content-between align-items-center mb-1">
                 <label className="form-label mb-0">About you</label>
@@ -986,7 +1198,7 @@ function CreatePortfolio() {
 
               <div className="form-card">
                 <input
-                  type="text"
+                  type="url"
                   className={`form-control ${
                     errors.socialLinks?.github ? "is-invalid" : ""
                   }`}
@@ -1000,7 +1212,7 @@ function CreatePortfolio() {
                 )}
 
                 <input
-                  type="text"
+                  type="url"
                   className={`form-control mt-2 ${
                     errors.socialLinks?.linkedin ? "is-invalid" : ""
                   }`}
@@ -1014,7 +1226,7 @@ function CreatePortfolio() {
                 )}
 
                 <input
-                  type="text"
+                  type="url"
                   className={`form-control mt-2 ${
                     errors.socialLinks?.website ? "is-invalid" : ""
                   }`}

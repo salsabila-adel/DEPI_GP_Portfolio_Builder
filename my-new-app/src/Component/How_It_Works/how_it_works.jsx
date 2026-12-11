@@ -1,7 +1,7 @@
 import styles from "./how_it_works.module.css";
 
 
-const VIDEO_SRC = "";
+const VIDEO_SRC = "/Howitwork.mp4";
 
 const isFile = /\.(mp4|webm|ogg)$/i.test(VIDEO_SRC);
 

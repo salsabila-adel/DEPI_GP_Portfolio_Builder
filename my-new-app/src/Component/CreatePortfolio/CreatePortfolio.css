@@ -189,3 +189,109 @@
 :root[data-theme="dark"] .create-portfolio input[type="date"] {
   color-scheme: dark;
 }
+.cv-card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.cv-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.cv-card-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.cv-badge {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--tint);
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.cv-card-desc,
+.cv-card-note {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 4px 0 10px;
+}
+
+.cv-card-note {
+  margin: 10px 0 0;
+}
+
+.cv-dropzone {
+  border: 1.5px dashed var(--border);
+  border-radius: 10px;
+  padding: 16px 12px;
+  text-align: center;
+  background: var(--input);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.cv-dropzone.dragging {
+  background: var(--tint);
+  border-color: var(--primary);
+}
+
+.cv-dropzone-icon {
+  font-size: 18px;
+  color: var(--muted);
+}
+
+.cv-dropzone-text {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 4px 0 10px;
+}
+
+.cv-choose-btn {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--tint);
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.cv-choose-btn:hover:not(:disabled) {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.cv-choose-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cv-message {
+  font-size: 12px;
+  margin: 8px 0 0;
+}
+
+.cv-message.error {
+  color: var(--err, #e05252);
+}
+
+.cv-message.success {
+  color: #2ecc71;
+}

@@ -302,7 +302,7 @@ export default function ProfilePage() {
             [];
           setPortfolios(backendPortfolios);
         } else {
-          setError("تعذر تحميل البورتفوليوهات من السيرفر.");
+          setError("Can't Load Portfolios Now, Check Your Server");
         }
       } catch (err) {
         if (!ignore) setError(err.message || "Something went wrong.");
@@ -476,17 +476,17 @@ export default function ProfilePage() {
           )}
         </div>
 
-        <div className={styles.editPart}>
+        {/* <div className={styles.editPart}>
           <Link
             to="/companies"
             className={`${styles.btn} ${styles.btnPrimary}`}
           >
             Reach companies
           </Link>
-        </div>
+        </div> */}
 
-        <div className={styles.statistics}>
-          <div>
+        <div >
+          <div className={styles.statistics}>
             <span className={styles.statValue}>{portfolios.length}</span>
             <span className={styles.statLabel}>portfolios</span>
           </div>
